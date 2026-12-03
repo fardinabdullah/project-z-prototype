@@ -1,0 +1,408 @@
+:root {
+  color-scheme: dark;
+  --space: #080d16;
+  --panel: #0e1625;
+  --raised: #18233a;
+  --line: #34445f;
+  --ink: #e6ecf5;
+  --muted: #93a4bd;
+  --brass: #f0b65a;
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--space);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--sans);
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--raised);
+}
+
+button[aria-pressed='true'] {
+  background: var(--raised);
+  border-color: var(--brass);
+  color: var(--brass);
+}
+
+button.primary {
+  min-width: 88px;
+  background: var(--brass);
+  border-color: var(--brass);
+  color: #1c1204;
+  font-weight: 600;
+}
+
+button.primary:hover {
+  background: #ffcb78;
+}
+
+button.quiet {
+  border-color: transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+:focus-visible {
+  outline: 2px solid #6fd3e3;
+  outline-offset: 2px;
+}
+
+.masthead,
+.lab {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.masthead {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  color: var(--muted);
+}
+
+.brand strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-areas:
+    'intro intro'
+    'bench controls'
+    'graphs controls';
+  gap: 20px 32px;
+  padding-bottom: 48px;
+}
+
+.intro {
+  grid-area: intro;
+}
+
+.intro p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.bench {
+  grid-area: bench;
+  min-width: 0;
+}
+
+.stage {
+  position: relative;
+  height: clamp(320px, 54vh, 560px);
+  border: 1px solid var(--raised);
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 50%, #132039, var(--panel) 62%);
+  overflow: hidden;
+}
+
+.stage.dragging,
+.stage.dragging canvas {
+  cursor: grabbing !important;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hint {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  color: var(--brass);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.segmented {
+  display: flex;
+  margin-left: auto;
+}
+
+.segmented button {
+  padding: 0 11px;
+  border-radius: 0;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+
+.segmented button + button {
+  margin-left: -1px;
+}
+
+.segmented button[aria-pressed='true'] {
+  position: relative;
+}
+
+.segmented button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.segmented button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.readouts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 16px;
+}
+
+.readouts dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.readouts dd {
+  min-width: 9ch;
+  font: 500 1.125rem/1.5 var(--mono);
+}
+
+.readouts .emphasis dd {
+  color: var(--brass);
+}
+
+.unit,
+.readouts .pending {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+}
+
+.controls {
+  grid-area: controls;
+}
+
+.controls .quiet {
+  margin-right: -14px;
+}
+
+.param {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--raised);
+}
+
+.param-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.param-value .unit {
+  width: 5ch;
+}
+
+.param input[type='number'] {
+  width: 76px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  font-family: var(--mono);
+  font-weight: 500;
+  text-align: right;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.param input[type='number']::-webkit-inner-spin-button {
+  display: none;
+}
+
+.param input[type='range'] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  accent-color: var(--brass);
+  cursor: pointer;
+}
+
+.presets {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.presets button {
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.graphs {
+  grid-area: graphs;
+  min-width: 0;
+}
+
+.graphs canvas {
+  height: 440px;
+  margin-top: 8px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brass);
+}
+
+.caption {
+  min-height: 3em;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabs {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .masthead,
+  .lab {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .masthead {
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+
+  .lab {
+    display: block;
+  }
+
+  h1 {
+    font-size: 1.375rem;
+  }
+
+  .stage {
+    height: min(52vh, 100vw);
+    min-height: 280px;
+    margin-top: 12px;
+  }
+
+  .hint {
+    max-width: 12ch;
+    line-height: 1.3;
+  }
+
+  .transport {
+    gap: 6px;
+  }
+
+  .transport button {
+    min-width: 0;
+    padding: 0 9px;
+    font-size: 0.875rem;
+  }
+
+  .transport .primary {
+    min-width: 66px;
+  }
+
+  .segmented button {
+    padding: 0 7px;
+  }
+
+  .readouts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 20px 0 8px;
+  }
+
+  .lab[data-tab='controls'] .graphs,
+  .lab[data-tab='graphs'] .controls {
+    display: none;
+  }
+
+  .graphs canvas {
+    height: 400px;
+  }
+}

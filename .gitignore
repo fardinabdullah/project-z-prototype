@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+.claude/
+# Personal planning brief, kept out of the public repo
+Project-Z-Prototype-Prompt.md
