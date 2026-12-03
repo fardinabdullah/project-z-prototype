@@ -1,5 +1,6 @@
 import { rk4 } from '../../core/integrator';
 import type { Params, SimState } from '../../core/types';
+import { NONE } from '../shared';
 
 /**
  * A point mass on a light, rigid rod. (A real string would go slack above 90°.)
@@ -11,8 +12,6 @@ import type { Params, SimState } from '../../core/types';
  *   previous  time of the pass before that, or NONE
  *   period    latest measured period, s, or NONE
  */
-export const NONE = -1;
-
 export const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 
 interface Setup {

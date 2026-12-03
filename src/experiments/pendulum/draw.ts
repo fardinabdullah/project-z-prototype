@@ -1,4 +1,4 @@
-import type { Params, Point, SimState, Viewport } from '../../core/types';
+import type { DragInput, Params, Point, Scene, Viewport } from '../../core/types';
 import { colors, fonts } from '../../ui/theme';
 import { setup } from './physics';
 
@@ -24,25 +24,21 @@ function bobPosition(theta: number, pivot: Point, rod: number): Point {
   return { x: pivot.x + rod * Math.sin(theta), y: pivot.y + rod * Math.cos(theta) };
 }
 
-export function canGrab(point: Point, view: Viewport, state: SimState, p: Params): boolean {
-  const g = geometry(view, p);
-  const bob = bobPosition(state[0]!, g.pivot, g.rod);
+export function grab(point: Point, view: Viewport, scene: Scene): string | null {
+  const g = geometry(view, scene.params);
+  const bob = bobPosition(scene.state[0]!, g.pivot, g.rod);
   // Generous target: fingers are wide and the bob is moving.
-  return Math.hypot(point.x - bob.x, point.y - bob.y) < g.bob + 28;
+  return Math.hypot(point.x - bob.x, point.y - bob.y) < g.bob + 28 ? 'bob' : null;
 }
 
-export function drag(point: Point, view: Viewport, p: Params) {
-  const { pivot } = geometry(view, p);
+export function drag({ point, view, params }: DragInput): Params {
+  const { pivot } = geometry(view, params);
   const degrees = (Math.atan2(point.x - pivot.x, point.y - pivot.y) * 180) / Math.PI;
-  return { key: 'angle', value: Math.round(degrees) };
+  return { angle: Math.round(degrees) };
 }
 
-export function draw(
-  ctx: CanvasRenderingContext2D,
-  view: Viewport,
-  state: SimState,
-  p: Params,
-): void {
+export function draw(ctx: CanvasRenderingContext2D, view: Viewport, scene: Scene): void {
+  const { state, params: p } = scene;
   const { pivot, dial, scale, rod, bob: radius } = geometry(view, p);
   const bob = bobPosition(state[0]!, pivot, rod);
 

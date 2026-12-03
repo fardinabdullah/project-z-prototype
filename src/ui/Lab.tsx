@@ -2,18 +2,24 @@ import { useEffect, useState } from 'react';
 import { Simulation } from '../core/simulation';
 import type { ExperimentModule } from '../core/types';
 import { Graphs } from '../features/graphs/Graphs';
+import { Predict, useRunner } from '../features/predict/Predict';
+import { PredictionRunner } from '../features/predict/runner';
 import { t } from '../i18n';
 import { Controls, Transport } from './Controls';
 import { useAnimationLoop } from './hooks';
 import { Readouts } from './Readouts';
 import { SimCanvas } from './SimCanvas';
 
-type Tab = 'controls' | 'graphs';
+type Mode = 'explore' | 'predict';
 
 export function Lab({ experiment }: { experiment: ExperimentModule }) {
   const [sim] = useState(() => new Simulation(experiment));
-  const [tab, setTab] = useState<Tab>('controls');
+  const [runner] = useState(() => new PredictionRunner(sim));
+  const [mode, setMode] = useState<Mode>('explore');
+  // Phones show either the side panel or the graphs; wide screens show both.
+  const [tab, setTab] = useState<'panel' | 'graphs'>('panel');
   useAnimationLoop(sim);
+  useRunner(runner);
 
   // Start moving at once, unless the visitor's system asks for less motion.
   useEffect(() => {
@@ -22,35 +28,65 @@ export function Lab({ experiment }: { experiment: ExperimentModule }) {
     }
   }, [sim]);
 
+  const predicting = mode === 'predict';
+  useEffect(() => (predicting ? runner.attach() : undefined), [predicting, runner]);
+
+  // Before the run, measurements and graph axes would give the answer away.
+  const secret = predicting && runner.stage === 'predict';
+  const { runs } = runner.question;
+  const runLabel =
+    predicting && runs.length > 1
+      ? t('predict.runningOf', {
+          n: String(runner.runIndex + 1),
+          total: String(runs.length),
+          label: t(runs[runner.runIndex]!.label),
+        })
+      : null;
+
+  const choose = (next: Mode) => {
+    setMode(next);
+    setTab('panel');
+  };
+
   return (
-    <>
-      <header className="masthead">
-        <p className="brand">
-          <strong>{t('app.name')}</strong> {t('app.tagline')}
-        </p>
-      </header>
-      <main className="lab" data-tab={tab}>
-        <div className="intro">
-          <h1>{t(experiment.title)}</h1>
-          <p>{t(experiment.summary)}</p>
-        </div>
-        <div className="bench">
-          <SimCanvas sim={sim} />
-          <Transport sim={sim} />
-          <Readouts sim={sim} />
-        </div>
-        {/* Phones show one panel at a time; wide screens show both and hide this. */}
-        <div className="tabs" role="group">
-          <button aria-pressed={tab === 'controls'} onClick={() => setTab('controls')}>
-            {t('controls.title')}
+    <main className="lab" data-tab={tab}>
+      <div className="intro">
+        <h1>{t(experiment.title)}</h1>
+        <p>{t(experiment.summary)}</p>
+      </div>
+      <div className="bench">
+        <SimCanvas sim={sim} locked={predicting} runLabel={runLabel} />
+        {!predicting && <Transport sim={sim} />}
+        {!secret && <Readouts sim={sim} />}
+      </div>
+      <div className="side">
+        <div className="modes" role="group" aria-label={t('mode.label')}>
+          {(['explore', 'predict'] as const).map((name) => (
+            <button
+              key={name}
+              aria-pressed={mode === name && tab === 'panel'}
+              onClick={() => choose(name)}
+            >
+              {t(`mode.${name}`)}
+            </button>
+          ))}
+          <button
+            className="graphs-tab"
+            aria-pressed={tab === 'graphs'}
+            onClick={() => setTab('graphs')}
+          >
+            {t('mode.graphs')}
           </button>
-          <button aria-pressed={tab === 'graphs'} onClick={() => setTab('graphs')}>
-            {t('graphs.title')}
-          </button>
         </div>
-        <Controls sim={sim} />
+        {predicting ? <Predict runner={runner} /> : <Controls sim={sim} />}
+      </div>
+      {secret ? (
+        <section className="graphs" aria-label={t('graphs.title')}>
+          <p className="caption">{t('graphs.secret')}</p>
+        </section>
+      ) : (
         <Graphs sim={sim} />
-      </main>
-    </>
+      )}
+    </main>
   );
 }

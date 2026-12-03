@@ -1,21 +1,25 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { Simulation } from '../core/simulation';
-import type { Point } from '../core/types';
+import type { Params, Point } from '../core/types';
 import { t } from '../i18n';
 import { useCanvas } from './hooks';
 
-export function SimCanvas({ sim }: { sim: Simulation }) {
+interface Props {
+  sim: Simulation;
+  /** During a prediction the setup is fixed, so nothing can be dragged. */
+  locked: boolean;
+  runLabel: string | null;
+}
+
+export function SimCanvas({ sim, locked, runLabel }: Props) {
   const { experiment } = sim;
   const [dragging, setDragging] = useState(false);
-  const [hint, setHint] = useState(true);
-  const activePointer = useRef<number | null>(null);
+  const [touched, setTouched] = useState(false);
+  const active = useRef<{ id: number; handle: string; from: Point; params: Params } | null>(null);
 
   const ref = useCanvas(
     sim,
-    useCallback(
-      (ctx, view) => experiment.draw(ctx, view, sim.state, sim.params),
-      [experiment, sim],
-    ),
+    useCallback((ctx, view) => experiment.draw(ctx, view, sim), [experiment, sim]),
   );
 
   const locate = (e: { clientX: number; clientY: number }): Point => {
@@ -23,49 +27,52 @@ export function SimCanvas({ sim }: { sim: Simulation }) {
     return { x: e.clientX - box.left, y: e.clientY - box.top };
   };
   const view = () => ({ width: ref.current!.clientWidth, height: ref.current!.clientHeight });
-  const grabbable = (point: Point) => experiment.canGrab(point, view(), sim.state, sim.params);
+  const handleAt = (point: Point) => (locked ? null : experiment.grab(point, view(), sim));
 
-  // A swipe that starts on the bob drags it; a swipe anywhere else still
-  // scrolls the page. React's touch listeners are passive, so attach directly.
+  // A swipe that starts on something draggable drags it; a swipe anywhere else
+  // still scrolls the page. React's touch listeners are passive, so attach directly.
   useEffect(() => {
     const canvas = ref.current!;
     const onTouchStart = (e: TouchEvent) => {
       const touch = e.touches[0];
-      if (touch && e.cancelable && grabbable(locate(touch))) e.preventDefault();
+      if (touch && e.cancelable && handleAt(locate(touch))) e.preventDefault();
     };
     canvas.addEventListener('touchstart', onTouchStart, { passive: false });
     return () => canvas.removeEventListener('touchstart', onTouchStart);
   });
 
   const dragTo = (point: Point) => {
-    sim.dispatch({ type: 'setParam', ...experiment.drag(point, view(), sim.params) });
+    const { handle, from, params } = active.current!;
+    const values = experiment.drag({ handle, from, point, view: view(), params });
+    sim.dispatch({ type: 'setParams', values });
   };
 
   const onPointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (activePointer.current !== null || e.button !== 0) return;
-    const point = locate(e);
-    if (!grabbable(point)) return;
-    activePointer.current = e.pointerId;
+    if (active.current || e.button !== 0) return;
+    const from = locate(e);
+    const handle = handleAt(from);
+    if (!handle) return;
+    active.current = { id: e.pointerId, handle, from, params: sim.params };
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);
-    setHint(false);
+    setTouched(true);
     sim.dispatch({ type: 'pause' });
-    dragTo(point);
-    // dragTo is a no-op if the angle is unchanged; the bob must still be held.
+    dragTo(from);
+    // dragTo does nothing if no value changed, but the run must still reset.
     sim.dispatch({ type: 'restart' });
   };
 
   const onPointerMove = (e: PointerEvent<HTMLCanvasElement>) => {
     const point = locate(e);
-    if (e.pointerId === activePointer.current) dragTo(point);
+    if (e.pointerId === active.current?.id) dragTo(point);
     else if (e.pointerType === 'mouse') {
-      e.currentTarget.style.cursor = grabbable(point) ? 'grab' : '';
+      e.currentTarget.style.cursor = handleAt(point) ? 'grab' : '';
     }
   };
 
   const release = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (e.pointerId !== activePointer.current) return;
-    activePointer.current = null;
+    if (e.pointerId !== active.current?.id) return;
+    active.current = null;
     setDragging(false);
     sim.dispatch({ type: 'play' });
   };
@@ -81,7 +88,10 @@ export function SimCanvas({ sim }: { sim: Simulation }) {
         onPointerUp={release}
         onPointerCancel={release}
       />
-      {hint && <p className="hint">{t(experiment.dragHint)}</p>}
+      {!touched && !locked && (
+        <p className={`hint ${experiment.hintPosition ?? ''}`}>{t(experiment.dragHint)}</p>
+      )}
+      {runLabel && <p className="run-label">{runLabel}</p>}
     </div>
   );
 }

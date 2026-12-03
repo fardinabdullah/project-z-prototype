@@ -5,10 +5,10 @@ import { pendulum } from '../src/experiments/pendulum';
 import {
   energy,
   exactPeriod,
-  NONE,
   smallAnglePeriod,
   toRadians,
 } from '../src/experiments/pendulum/physics';
+import { NONE } from '../src/experiments/shared';
 
 const base = { length: 1, angle: 5, mass: 1, gravity: 9.81, damping: 0 };
 
@@ -79,9 +79,9 @@ describe('pendulum physics', () => {
 
   it('plots v and a that really are the slopes of x and v', () => {
     const params = { ...base, angle: 60, damping: 0.2 };
-    const before = pendulum.sample(run(params, 1 - DT), params);
-    const now = pendulum.sample(run(params, 1), params);
-    const after = pendulum.sample(run(params, 1 + DT), params);
+    const before = pendulum.sample(run(params, 1 - DT), params)[0]!;
+    const now = pendulum.sample(run(params, 1), params)[0]!;
+    const after = pendulum.sample(run(params, 1 + DT), params)[0]!;
     expect(Math.abs((after.x - before.x) / (2 * DT) - now.v)).toBeLessThan(0.001);
     expect(Math.abs((after.v - before.v) / (2 * DT) - now.a)).toBeLessThan(0.001);
   });
@@ -112,10 +112,10 @@ describe('simulation runner', () => {
   it('clamps parameters, ignores invalid ones and restarts on change', () => {
     const sim = new Simulation(pendulum);
     sim.dispatch({ type: 'step' });
-    sim.dispatch({ type: 'setParam', key: 'length', value: NaN });
+    sim.dispatch({ type: 'setParams', values: { length: NaN } });
     expect(sim.params.length).toBe(1);
     expect(sim.time).toBeGreaterThan(0);
-    sim.dispatch({ type: 'setParam', key: 'length', value: 99 });
+    sim.dispatch({ type: 'setParams', values: { length: 99 } });
     expect(sim.params.length).toBe(3);
     expect(sim.time).toBe(0);
   });

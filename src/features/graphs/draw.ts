@@ -1,15 +1,13 @@
 import { HISTORY_SECONDS, type Simulation } from '../../core/simulation';
-import type { MotionSample, Viewport } from '../../core/types';
+import type { Motion, Range, Viewport } from '../../core/types';
 import { formatNumber, t } from '../../i18n';
 import { colors, fonts } from '../../ui/theme';
 
-type Quantity = 'x' | 'v' | 'a';
-
 interface Panel {
-  quantity: Quantity;
+  quantity: keyof Motion;
   color: string;
   /** The quantity that is this one's slope, drawn as a tangent in its colour. */
-  slope?: { quantity: Quantity; color: string };
+  slope?: { quantity: keyof Motion; color: string };
 }
 
 const PANELS: readonly Panel[] = [
@@ -31,20 +29,41 @@ function niceFloor(value: number): number {
   return ([5, 2, 1].find((m) => m * power <= value) ?? 1) * power;
 }
 
+/** Decimals needed to write multiples of a nice step exactly. */
+const decimals = (step: number) => Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+
+/** Multiples of `step` inside the range. Counting integers avoids rounding drift. */
+function ticks([min, max]: Range, step: number): number[] {
+  const first = Math.ceil(min / step - 1e-9);
+  const last = Math.floor(max / step + 1e-9);
+  return Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => (first + i) * step);
+}
+
+/** Add headroom so peaks don't touch the edge, and cope with constant zero. */
+function pad([min, max]: Range): Range {
+  if (max - min < 1e-9) return [-1, 1];
+  const room = (max - min) * 0.06;
+  return [min - room, max + room];
+}
+
 export function drawGraphs(
   ctx: CanvasRenderingContext2D,
   view: Viewport,
   sim: Simulation,
+  channel: number,
   slopes: boolean,
 ): void {
+  const { experiment, params } = sim;
   const now = sim.current;
-  const span = view.width < 480 ? 6 : HISTORY_SECONDS;
+  const span =
+    experiment.graphSpan?.(params) ?? (view.width < 480 ? HISTORY_SECONDS * 0.6 : HISTORY_SECONDS);
   const start = Math.max(0, now.t - span * (1 - LEAD));
   const width = view.width - LEFT - RIGHT;
   const toX = (time: number) => LEFT + ((time - start) / span) * width;
   const row = (view.height - BOTTOM) / PANELS.length;
-  const limits = sim.experiment.graphLimits(sim.params);
-  const visible = sim.history.filter((s) => s.t >= start - 0.05);
+  const ranges = experiment.graphRanges(params, channel);
+  const impact = experiment.impact?.(sim.state, params) ?? null;
+  const points = [...sim.history.filter((s) => s.t >= start - 0.05), now];
 
   ctx.font = `500 11px ${fonts.mono}`;
   ctx.lineWidth = 1;
@@ -52,14 +71,15 @@ export function drawGraphs(
   // Time grid, shared by all three panels.
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  for (let s = Math.ceil(start); s <= start + span; s++) {
+  const timeStep = niceFloor(span / (view.width < 480 ? 4 : 6));
+  for (const time of ticks([start, start + span], timeStep)) {
     ctx.strokeStyle = colors.faint;
     ctx.beginPath();
-    ctx.moveTo(toX(s), TITLE);
-    ctx.lineTo(toX(s), view.height - BOTTOM);
+    ctx.moveTo(toX(time), TITLE);
+    ctx.lineTo(toX(time), view.height - BOTTOM);
     ctx.stroke();
     ctx.fillStyle = colors.muted;
-    ctx.fillText(String(s), toX(s), view.height - BOTTOM + 4);
+    ctx.fillText(formatNumber(time, decimals(timeStep)), toX(time), view.height - BOTTOM + 4);
   }
   ctx.textAlign = 'right';
   ctx.fillText(t('graphs.timeAxis'), view.width - RIGHT, view.height - 14);
@@ -67,30 +87,47 @@ export function drawGraphs(
   PANELS.forEach((panel, i) => {
     const top = i * row + TITLE;
     const height = row - TITLE - 6;
-    const middle = top + height / 2;
-    // Leave 8% headroom so peaks don't touch the edge.
-    const limit = Math.max(limits[panel.quantity], 0.001) * 1.08;
-    const toY = (value: number) => middle - (value / limit) * (height / 2);
+    const [min, max] = pad(ranges[panel.quantity]);
+    const unit = height / (max - min); // px per unit of the quantity
+    const toY = (value: number) => top + (max - value) * unit;
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.font = `600 12px ${fonts.sans}`;
     ctx.fillStyle = panel.color;
-    ctx.fillText(t(sim.experiment.graphLabels[panel.quantity]), LEFT, top - 11);
+    ctx.fillText(t(experiment.channels[channel]!.labels[panel.quantity]), LEFT, top - 11);
 
-    // Gridlines at zero and one round value either side.
     ctx.font = `500 11px ${fonts.mono}`;
     ctx.textAlign = 'right';
-    const tick = niceFloor(limit);
-    const digits = Math.max(0, -Math.floor(Math.log10(tick) + 1e-9));
-    for (const value of [-tick, 0, tick]) {
+    const step = niceFloor((max - min) / 2);
+    for (const value of ticks([min, max], step)) {
       ctx.strokeStyle = value === 0 ? colors.line : colors.faint;
       ctx.beginPath();
       ctx.moveTo(LEFT, toY(value));
       ctx.lineTo(view.width - RIGHT, toY(value));
       ctx.stroke();
       ctx.fillStyle = colors.muted;
-      ctx.fillText(formatNumber(value, digits), LEFT - 8, toY(value));
+      ctx.fillText(formatNumber(value, decimals(step)), LEFT - 8, toY(value));
+    }
+
+    if (impact) {
+      ctx.strokeStyle = colors.muted;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(toX(impact.t), top);
+      ctx.lineTo(toX(impact.t), top + height);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (panel.quantity === 'a') {
+        // The acceleration here is infinite for no time at all, so say what
+        // happened instead of drawing a misleading spike.
+        const label = t('graphs.impact', { dv: formatNumber(impact.dv[channel]!, 2) });
+        ctx.font = `400 12px ${fonts.sans}`;
+        ctx.textAlign = 'left';
+        const x = Math.min(toX(impact.t) + 6, view.width - RIGHT - ctx.measureText(label).width);
+        ctx.fillStyle = colors.ink;
+        ctx.fillText(label, x, top + 10);
+      }
     }
 
     ctx.save();
@@ -98,18 +135,20 @@ export function drawGraphs(
     ctx.rect(LEFT, top - 4, width, height + 8);
     ctx.clip();
 
-    const points: MotionSample[] = [...visible, now];
     ctx.strokeStyle = panel.color;
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    for (const point of points) ctx.lineTo(toX(point.t), toY(point[panel.quantity]));
+    for (const point of points) {
+      ctx.lineTo(toX(point.t), toY(point.channels[channel]![panel.quantity]));
+    }
     ctx.stroke();
 
-    const here = { x: toX(now.t), y: toY(now[panel.quantity]) };
+    const motion = now.channels[channel]!;
+    const here = { x: toX(now.t), y: toY(motion[panel.quantity]) };
     if (slopes && panel.slope) {
       // Convert the slope from units-per-second to pixels-per-pixel.
-      const rise = -now[panel.slope.quantity] * (height / 2 / limit);
+      const rise = -motion[panel.slope.quantity] * unit;
       const run = width / span;
       const reach = 46 / Math.hypot(rise, run);
       ctx.strokeStyle = panel.slope.color;

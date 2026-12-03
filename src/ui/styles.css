@@ -7,6 +7,7 @@
   --ink: #e6ecf5;
   --muted: #93a4bd;
   --brass: #f0b65a;
+  --cyan: #6fd3e3;
   --sans: 'IBM Plex Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
@@ -79,6 +80,13 @@ button.primary:hover {
   background: #ffcb78;
 }
 
+button.primary:disabled {
+  background: var(--raised);
+  border-color: var(--raised);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
 button.quiet {
   border-color: transparent;
   color: var(--muted);
@@ -99,9 +107,37 @@ button.quiet {
 }
 
 .masthead {
-  padding-top: 16px;
-  padding-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-top: 12px;
+  padding-bottom: 12px;
   color: var(--muted);
+}
+
+.masthead nav {
+  display: flex;
+  gap: 20px;
+}
+
+.masthead a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.masthead a:hover {
+  color: var(--ink);
+}
+
+.masthead a[aria-current] {
+  border-color: var(--brass);
+  color: var(--ink);
 }
 
 .brand strong {
@@ -161,6 +197,26 @@ canvas {
   top: 14px;
   left: 16px;
   color: var(--brass);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+.stage .hint.middle {
+  top: 48%;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  text-align: center;
+}
+
+.run-label {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--ink);
   font-size: 0.875rem;
   pointer-events: none;
 }
@@ -235,8 +291,201 @@ canvas {
   min-height: 40px;
 }
 
-.controls {
+.side {
   grid-area: controls;
+}
+
+.modes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.modes button {
+  padding: 0 8px;
+}
+
+.modes .graphs-tab {
+  display: none;
+}
+
+.predict h2,
+.predict h3 {
+  margin: 0 0 12px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.predict h3 {
+  margin-top: 20px;
+  font-size: 1rem;
+}
+
+.predict p {
+  margin-bottom: 12px;
+}
+
+.steps {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.steps li {
+  flex: 1;
+  padding-top: 6px;
+  border-top: 2px solid var(--raised);
+}
+
+.steps .done {
+  border-color: var(--muted);
+}
+
+.steps [aria-current] {
+  border-color: var(--brass);
+  color: var(--ink);
+}
+
+.predict fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--raised);
+}
+
+.option:has(:checked) {
+  border-color: var(--brass);
+}
+
+.option input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brass);
+}
+
+.number-answer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.number-answer input {
+  width: 120px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  font: 500 1.125rem var(--mono);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comparison {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.comparison dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.comparison dd {
+  font-weight: 600;
+}
+
+.comparison .actual dd {
+  color: var(--brass);
+}
+
+.comparison .number {
+  font: 500 1.25rem/1.5 var(--mono);
+}
+
+.bar {
+  height: 8px;
+  border-radius: 2px;
+  background: var(--cyan);
+  transform-origin: left;
+}
+
+.actual .bar,
+.measured-runs .bar {
+  background: var(--brass);
+  animation: grow 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actual .bar,
+  .measured-runs .bar {
+    animation: none;
+  }
+}
+
+.measured-runs {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+.measured-runs li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--raised);
+}
+
+.measured-runs b {
+  font: 500 1rem/1.5 var(--mono);
+  white-space: nowrap;
+}
+
+.reply {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--raised);
 }
 
 .controls .quiet {
@@ -290,13 +539,14 @@ canvas {
 
 .presets {
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
 .presets button {
-  padding: 0;
+  flex: 1 1 auto;
+  padding: 0 8px;
   font-size: 0.875rem;
 }
 
@@ -308,6 +558,17 @@ canvas {
 .graphs canvas {
   height: 440px;
   margin-top: 8px;
+}
+
+.graph-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.graph-options .segmented button {
+  font-family: inherit;
 }
 
 .check {
@@ -331,10 +592,6 @@ canvas {
   font-variant-numeric: tabular-nums;
 }
 
-.tabs {
-  display: none;
-}
-
 @media (max-width: 860px) {
   .masthead,
   .lab {
@@ -343,8 +600,12 @@ canvas {
   }
 
   .masthead {
-    padding-top: 12px;
+    padding-top: 8px;
     padding-bottom: 8px;
+  }
+
+  .intro p {
+    display: none;
   }
 
   .lab {
@@ -358,7 +619,7 @@ canvas {
   .stage {
     height: min(52vh, 100vw);
     min-height: 280px;
-    margin-top: 12px;
+    margin-top: 8px;
   }
 
   .hint {
@@ -390,15 +651,16 @@ canvas {
     gap: 8px 16px;
   }
 
-  .tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin: 20px 0 8px;
+  .side {
+    margin-top: 16px;
   }
 
-  .lab[data-tab='controls'] .graphs,
-  .lab[data-tab='graphs'] .controls {
+  .modes .graphs-tab {
+    display: block;
+  }
+
+  .lab[data-tab='panel'] .graphs,
+  .lab[data-tab='graphs'] .panel {
     display: none;
   }
 

@@ -4,7 +4,8 @@ import type { ParamSpec } from '../core/types';
 import { t } from '../i18n';
 import { useSimulation } from './hooks';
 
-const SPEEDS = [0.25, 0.5, 1];
+/** 4x is for long flights, e.g. on the Moon. */
+const SPEEDS = [0.25, 1, 4];
 
 export function Transport({ sim }: { sim: Simulation }) {
   useSimulation(sim, 'change');
@@ -48,7 +49,7 @@ export function Controls({ sim }: { sim: Simulation }) {
           key={spec.key}
           spec={spec}
           value={sim.params[spec.key]!}
-          onChange={(value) => sim.dispatch({ type: 'setParam', key: spec.key, value })}
+          onChange={(value) => sim.dispatch({ type: 'setParams', values: { [spec.key]: value } })}
         />
       ))}
     </section>
@@ -80,7 +81,7 @@ function ParamControl({ spec, value, onChange }: ParamControlProps) {
           step="any"
           min={spec.min}
           max={spec.max}
-          aria-label={t('controls.exactValue', { name, unit: spec.unit })}
+          aria-label={spec.unit ? t('controls.exactValue', { name, unit: spec.unit }) : name}
           value={draft ?? value}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
@@ -95,7 +96,7 @@ function ParamControl({ spec, value, onChange }: ParamControlProps) {
         max={spec.max}
         step={spec.step}
         value={value}
-        aria-valuetext={`${value} ${spec.unit}`}
+        aria-valuetext={`${value} ${spec.unit}`.trim()}
         onChange={(e) => onChange(Number(e.target.value))}
       />
       {spec.presets && (

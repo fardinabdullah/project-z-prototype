@@ -19,11 +19,65 @@ export interface ParamSpec {
 }
 
 /** What the live graphs plot: position, velocity, acceleration. */
-export interface MotionSample {
-  t: number;
+export interface Motion {
   x: number;
   v: number;
   a: number;
+}
+
+/** One moment of a run, with one Motion per channel (e.g. cart A and cart B). */
+export interface MotionSample {
+  t: number;
+  channels: readonly Motion[];
+}
+
+export type Range = readonly [min: number, max: number];
+
+export interface Channel {
+  /** Shown in the graph's channel switch; unused if there is only one. */
+  name: TextKey;
+  labels: { x: TextKey; v: TextKey; a: TextKey };
+}
+
+/** The parts of a simulation an experiment needs in order to draw itself. */
+export interface Scene {
+  state: SimState;
+  params: Params;
+  history: readonly MotionSample[];
+}
+
+export interface DragInput {
+  /** What `grab` returned when the drag began. */
+  handle: string;
+  from: Point;
+  point: Point;
+  view: Viewport;
+  /** Parameters when the drag began. */
+  params: Params;
+}
+
+/** One pass through Predict, Run, Compare, Explain. */
+export interface PredictionQuestion {
+  id: string;
+  prompt: TextKey;
+  /** One run, or two to compare. Unlisted parameters keep their defaults. */
+  runs: readonly { label: TextKey; params: Params }[];
+  measured: { label: TextKey; unit: string; digits: number };
+  /** The measured value once the run has produced it, otherwise null. */
+  measure(state: SimState, params: Params): number | null;
+  answer:
+    | { kind: 'number'; /** Allowed relative error, e.g. 0.05. */ tolerance: number }
+    | {
+        kind: 'choice';
+        options: readonly { id: string; label: TextKey }[];
+        /** Which option the measurements support. The lab decides, not a stored answer. */
+        resolve(results: readonly number[]): string;
+      };
+  why: {
+    prompt: TextKey;
+    options: readonly { label: TextKey; reply: TextKey; correct?: boolean }[];
+  };
+  explanation: TextKey;
 }
 
 export interface Readout {
@@ -53,23 +107,35 @@ export interface Point {
 export interface ExperimentModule {
   id: string;
   title: TextKey;
+  /** Short name for the experiment switcher. */
+  navTitle: TextKey;
   summary: TextKey;
   canvasLabel: TextKey;
   dragHint: TextKey;
+  /** Where the drawing leaves room for the hint. Default: the top left corner. */
+  hintPosition?: 'middle';
   params: readonly ParamSpec[];
-  graphLabels: { x: TextKey; v: TextKey; a: TextKey };
+  channels: readonly Channel[];
+  questions: readonly PredictionQuestion[];
 
   initialState(params: Params): SimState;
   /** Advance by dt. Pure: the same inputs always give the same output. */
   step(state: SimState, params: Params, t: number, dt: number): SimState;
-  sample(state: SimState, params: Params): Omit<MotionSample, 't'>;
-  /** Largest expected |x|, |v|, |a|, so graph axes do not jump around. */
-  graphLimits(params: Params): { x: number; v: number; a: number };
+  /** True once nothing more will happen; the run then stops by itself. */
+  isFinished?(state: SimState): boolean;
+  /** One Motion per channel, in the same order as `channels`. */
+  sample(state: SimState, params: Params): Motion[];
+  /** Expected range of each quantity, so graph axes do not jump around. */
+  graphRanges(params: Params, channel: number): { x: Range; v: Range; a: Range };
+  /** Length of a whole run in seconds. Omit for endless motion: the graph scrolls. */
+  graphSpan?(params: Params): number;
+  /** An instantaneous velocity change, whose acceleration cannot be plotted. */
+  impact?(state: SimState, params: Params): { t: number; dv: readonly number[] } | null;
   readouts(state: SimState, params: Params, t: number): Readout[];
 
-  draw(ctx: CanvasRenderingContext2D, view: Viewport, state: SimState, params: Params): void;
-  /** Can a drag start here? */
-  canGrab(point: Point, view: Viewport, state: SimState, params: Params): boolean;
-  /** Parameter change produced by dragging to this point. */
-  drag(point: Point, view: Viewport, params: Params): { key: string; value: number };
+  draw(ctx: CanvasRenderingContext2D, view: Viewport, scene: Scene): void;
+  /** Name of the thing at this point that can be dragged, or null. */
+  grab(point: Point, view: Viewport, scene: Scene): string | null;
+  /** Parameter changes produced by a drag. */
+  drag(input: DragInput): Params;
 }

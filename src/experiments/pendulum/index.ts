@@ -1,10 +1,13 @@
 import type { ExperimentModule } from '../../core/types';
-import { canGrab, drag, draw } from './draw';
-import { angularAcceleration, initialState, NONE, setup, smallAnglePeriod, step } from './physics';
+import { gravity, NONE } from '../shared';
+import { drag, draw, grab } from './draw';
+import { angularAcceleration, initialState, setup, smallAnglePeriod, step } from './physics';
+import { questions } from './questions';
 
 export const pendulum: ExperimentModule = {
   id: 'pendulum',
   title: 'pendulum.title',
+  navTitle: 'pendulum.nav',
   summary: 'pendulum.summary',
   canvasLabel: 'pendulum.canvasLabel',
   dragHint: 'pendulum.dragHint',
@@ -12,24 +15,16 @@ export const pendulum: ExperimentModule = {
     { key: 'length', label: 'pendulum.length', unit: 'm', min: 0.1, max: 3, step: 0.01, default: 1 },
     { key: 'angle', label: 'pendulum.angle', unit: '°', min: -170, max: 170, step: 1, default: 40 },
     { key: 'mass', label: 'pendulum.mass', unit: 'kg', min: 0.1, max: 5, step: 0.1, default: 1 },
-    {
-      key: 'gravity',
-      label: 'common.gravity',
-      unit: 'm/s²',
-      min: 0.5,
-      max: 25,
-      step: 0.01,
-      default: 9.81,
-      presets: [
-        { label: 'common.earth', value: 9.81 },
-        { label: 'common.moon', value: 1.62 },
-        { label: 'common.mars', value: 3.71 },
-        { label: 'common.jupiter', value: 24.79 },
-      ],
-    },
+    gravity,
     { key: 'damping', label: 'pendulum.damping', unit: 'kg/s', min: 0, max: 1, step: 0.01, default: 0 },
   ],
-  graphLabels: { x: 'pendulum.graphX', v: 'pendulum.graphV', a: 'pendulum.graphA' },
+  channels: [
+    {
+      name: 'pendulum.nav',
+      labels: { x: 'pendulum.graphX', v: 'pendulum.graphV', a: 'pendulum.graphA' },
+    },
+  ],
+  questions,
 
   initialState,
   step,
@@ -39,17 +34,16 @@ export const pendulum: ExperimentModule = {
   sample(state, params) {
     const s = setup(params);
     const [theta, omega] = state as [number, number];
-    return { x: s.L * theta, v: s.L * omega, a: s.L * angularAcceleration(theta, omega, s) };
+    return [{ x: s.L * theta, v: s.L * omega, a: s.L * angularAcceleration(theta, omega, s) }];
   },
 
-  graphLimits(params) {
+  graphRanges(params) {
     const { L, g, theta0 } = setup(params);
     const reach = Math.abs(theta0);
-    return {
-      x: L * reach,
-      v: Math.sqrt(2 * g * L * (1 - Math.cos(reach))), // from energy conservation
-      a: g * Math.sin(Math.min(reach, Math.PI / 2)),
-    };
+    const x = L * reach;
+    const v = Math.sqrt(2 * g * L * (1 - Math.cos(reach))); // from energy conservation
+    const a = g * Math.sin(Math.min(reach, Math.PI / 2));
+    return { x: [-x, x], v: [-v, v], a: [-a, a] };
   },
 
   readouts(state, params, t) {
@@ -72,6 +66,6 @@ export const pendulum: ExperimentModule = {
   },
 
   draw,
-  canGrab,
+  grab,
   drag,
 };
