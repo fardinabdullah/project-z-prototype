@@ -1,4 +1,5 @@
 import type { DragInput, Params, Point, Scene, Viewport } from '../../core/types';
+import { localDigits } from '../../i18n';
 import { colors, fonts } from '../../ui/theme';
 import { setup } from './physics';
 
@@ -112,7 +113,7 @@ function drawDial(ctx: CanvasRenderingContext2D, pivot: Point, dial: number): vo
     ctx.stroke();
     if (major) {
       ctx.fillStyle = colors.muted;
-      ctx.fillText(`${Math.abs(deg)}°`, pivot.x + (dial + 18) * sin, pivot.y + (dial + 16) * cos);
+      ctx.fillText(localDigits(`${Math.abs(deg)}°`), pivot.x + (dial + 18) * sin, pivot.y + (dial + 16) * cos);
     }
   }
 }
@@ -133,5 +134,5 @@ function drawScaleBar(ctx: CanvasRenderingContext2D, view: Viewport, scale: numb
   ctx.fillStyle = colors.muted;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(`${metres} m`, x, y - 10);
+  ctx.fillText(localDigits(`${metres} m`), x, y - 10);
 }

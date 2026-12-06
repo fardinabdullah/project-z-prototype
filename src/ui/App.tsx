@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { experiments } from '../experiments';
-import { t } from '../i18n';
+import { getLanguage, setLanguage, t } from '../i18n';
 import { Lab } from './Lab';
 
 function subscribeToHash(listener: () => void) {
@@ -33,6 +33,14 @@ export function App() {
             </a>
           ))}
         </nav>
+        <button
+          className="language"
+          lang={getLanguage() === 'bn' ? 'en' : 'bn'}
+          aria-label={t('app.switchLabel')}
+          onClick={() => setLanguage(getLanguage() === 'bn' ? 'en' : 'bn')}
+        >
+          {t('app.switchLanguage')}
+        </button>
       </header>
       {/* The key gives each experiment a fresh lab. */}
       <Lab key={experiment.id} experiment={experiment} />

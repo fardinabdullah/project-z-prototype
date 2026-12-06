@@ -81,4 +81,16 @@ export const pendulum = {
     'It does matter: the measured period is well over double the one on Earth.',
   'pendulum.moon.explanation':
     'From T = 2π√(L/g), the period depends on 1/√g. Earth’s g is 6.06 times the Moon’s, so the period is √6.06 ≈ 2.46 times longer. Turned around, timing a pendulum measures g. This is a classic lab experiment.',
+
+  'pendulum.exam.stem':
+    'A simple pendulum {L} m long is pulled aside to {angle}° and released, where g = {g} m/s².',
+  'pendulum.exam.period': 'Find the period of the pendulum.',
+  'pendulum.exam.seconds': 'How long must a seconds pendulum (period 2 s) be at this place?',
+  'pendulum.exam.secondsTry':
+    'Check it in the lab: set the length to {Ls} m and the angle to 5°, then run.',
+  'pendulum.exam.mass': 'If the bob were twice as heavy, would the period change? Explain.',
+  'pendulum.exam.massAnswer':
+    'No. The period T = 2π√(L/g) contains only the length and g, not the mass. A heavier bob is pulled harder by gravity, but it is just as much harder to accelerate. Change the mass in Explore and watch the measured period stay the same.',
+  'pendulum.exam.largeAngle':
+    'The formula assumes a small swing. At {angle}° the real period is longer, which is why the lab disagrees. Try 5° to see them match.',
 } as const;

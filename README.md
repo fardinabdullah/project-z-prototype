@@ -1,13 +1,26 @@
 # Project Z: Mechanics Lab
 
-A free classical mechanics lab that runs entirely in the browser. There is no
-sign-up, server or tracking.
+A free classical mechanics lab that runs entirely in the browser, in Bangla and
+English. There is no sign-up, server or tracking.
+
+It is built first for SSC and HSC students in Bangladesh, then for university lab
+courses.
 
 **Live:** https://fardinabdullah.github.io/project-z-prototype/
 
-**Status:** Phase 2 of 5. Three experiments work: pendulum, projectile and
-collisions. Each has live calculus graphs and prediction questions. Lab data
-tools, the mentor and challenges are still to come.
+**Status:** Phase 3 of 6. Three experiments work: pendulum, projectile and
+collisions. Each has live calculus graphs, prediction questions and a board-exam
+style problem built from the student's own run. The whole app is in Bangla, with
+English one click away.
+
+| Phase | Contents | |
+| --- | --- | --- |
+| 1 | Pendulum, live graphs, physics tests, deployment | Done |
+| 2 | Projectile, collisions, Predict → Run → Compare → Explain | Done |
+| 3 | Bangla, exam problems built from each run | Done |
+| 4 | Mentor Kinetic, Minds Behind the Field | Next |
+| 5 | Challenges and share links, XP and badges, landing page, offline app | |
+| 6 | Lab data tools: data table, CSV and PNG export, fits | |
 
 ## Run it locally
 
@@ -39,9 +52,9 @@ folder `dist`.
 ```
 src/core/         integrator, fixed-step simulation, experiment interface
 src/experiments/  one folder per experiment
-src/features/     live graphs, prediction questions
+src/features/     live graphs, prediction questions, exam problems
 src/ui/           layout, controls, canvas
-src/i18n/         all user-visible text
+src/i18n/         all user-visible text: en/ English, bn/ Bangla
 tests/            physics and simulation tests
 ```
 
@@ -65,6 +78,22 @@ The tests compare each one with analytic results: the pendulum's period at small
 and large angles, v² sin(2θ)/g for the range, and conservation of momentum and
 energy.
 
+### Bangla
+
+Bangla is the default; the choice is saved in the browser. Every key in
+`src/i18n/en.ts` must also exist in `src/i18n/bn.ts`, or the build fails, and a test
+checks that both use the same {placeholders}. Numbers appear in Bangla digits,
+except inside general formulas such as T = 2π√(L/g), where ৪ could be misread
+as 8. Physics terms follow the NCTB textbooks.
+
+### Exam problems
+
+Each experiment can supply an `exam` function. It writes a problem in the style of
+a board exam using the current setup, solves it step by step with the textbook
+formulas, and puts each answer beside the value the lab measured. Where the two
+differ, a note explains which assumption broke (a large angle, launch height, air
+drag). `tests/exam.test.ts` checks that they agree whenever the assumptions hold.
+
 ### Predict, Run, Compare, Explain
 
 Each question is data: a setup, a way to measure the result, and text. The app
@@ -77,7 +106,8 @@ the written explanation agrees with the simulation.
 1. Create `src/experiments/<name>/index.ts` exporting an `ExperimentModule`
    (see `src/core/types.ts`). It supplies the parameters, physics step, drawing,
    dragging, readouts and prediction questions. Use `projectile/` as a model.
-2. Add its text in `src/i18n/en/<name>.ts` and include it in `src/i18n/en.ts`.
+2. Add its text in `src/i18n/en/<name>.ts` and `src/i18n/bn/<name>.ts`, and
+   include both in `src/i18n/en.ts` and `src/i18n/bn.ts`.
 3. Register it in `src/experiments/index.ts`. The menu and its address,
    `#/<id>`, follow from that.
 4. Add tests comparing it with a known analytic result, and add its questions to

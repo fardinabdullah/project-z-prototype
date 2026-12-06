@@ -70,4 +70,22 @@ export const en = {
   ...pendulum,
   ...projectile,
   ...collisions,
+
+  'app.switchLanguage': 'বাংলা',
+  'app.switchLabel': 'Switch to Bangla',
+  'mode.exam': 'Exam',
+  'exam.title': 'Board-exam style problem',
+  'exam.hint':
+    'The numbers come from your current setup. Change it in Explore or drag in the lab, and the solution updates.',
+  'exam.part.0': '(a)',
+  'exam.part.1': '(b)',
+  'exam.part.2': '(c)',
+  'exam.part.3': '(d)',
+  'exam.quantity': 'Quantity',
+  'exam.book': 'By formula',
+  'exam.lab': 'Lab',
+  'exam.runToCompare': 'run to compare',
+  'exam.notInSetup': 'not in this setup',
+  'exam.difference': '{value}% apart',
+  'exam.answer': 'Answer',
 } as const;

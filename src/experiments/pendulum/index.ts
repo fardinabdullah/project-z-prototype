@@ -2,6 +2,7 @@ import type { ExperimentModule } from '../../core/types';
 import { gravity, NONE } from '../shared';
 import { drag, draw, grab } from './draw';
 import { angularAcceleration, initialState, setup, smallAnglePeriod, step } from './physics';
+import { exam } from './exam';
 import { questions } from './questions';
 
 export const pendulum: ExperimentModule = {
@@ -65,6 +66,7 @@ export const pendulum: ExperimentModule = {
     ];
   },
 
+  exam,
   draw,
   grab,
   drag,

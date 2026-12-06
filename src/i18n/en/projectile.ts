@@ -85,4 +85,18 @@ export const projectile = {
     'At 45° the range is four times the maximum height, but that is a result, not a cause.',
   'projectile.range.explanation':
     'The forward speed is 14 cos 45° = 9.90 m/s and never changes. The upward speed is also 9.90 m/s, and gravity takes 9.90/9.81 = 1.01 s to cancel it, then as long again to bring the ball down. So the range is 9.90 × 2.02 ≈ 20 m.',
+
+  'projectile.exam.stem':
+    'A ball is thrown from the ground at {v} m/s, at {angle}° above the horizontal, where g = {g} m/s².',
+  'projectile.exam.height': 'Find the maximum height.',
+  'projectile.exam.time': 'Find the time of flight.',
+  'projectile.exam.range': 'Find the horizontal range.',
+  'projectile.exam.other':
+    'At what other angle would the ball land at the same distance? Show it mathematically.',
+  'projectile.exam.otherAnswer':
+    'At {other}°. Since sin(2 × {other}°) = sin(2 × {angle}°), the formula gives the same range. Set the angle to {other}° and run to check.',
+  'projectile.exam.only45':
+    'None. At 45°, 90° − θ is 45° again, so no other angle gives this range. It is also the longest range possible at this speed.',
+  'projectile.exam.assumptions':
+    'These textbook formulas assume a launch from the ground with no air. Your setup has launch height or air drag, so the lab gives different values.',
 } as const;

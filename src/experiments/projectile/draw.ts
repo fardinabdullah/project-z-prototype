@@ -1,5 +1,5 @@
 import type { DragInput, Params, Point, Scene, Viewport } from '../../core/types';
-import { formatNumber } from '../../i18n';
+import { formatNumber, localDigits } from '../../i18n';
 import { arrow } from '../../ui/canvas';
 import { colors, fonts } from '../../ui/theme';
 import { NONE } from '../shared';
@@ -78,7 +78,7 @@ export function draw(ctx: CanvasRenderingContext2D, view: Viewport, scene: Scene
     ctx.lineTo(mark, ground);
     ctx.stroke();
     ctx.fillStyle = colors.muted;
-    ctx.fillText(`${Number((i * spacing).toPrecision(3))} m`, mark, ground + 10);
+    ctx.fillText(localDigits(`${Number((i * spacing).toPrecision(3))} m`), mark, ground + 10);
   }
   ctx.strokeStyle = colors.muted;
   ctx.beginPath();

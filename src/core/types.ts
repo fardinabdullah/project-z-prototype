@@ -80,6 +80,35 @@ export interface PredictionQuestion {
   explanation: TextKey;
 }
 
+/** One quantity in an exam answer: the textbook result beside the lab's. */
+export interface ExamResult {
+  label?: TextKey;
+  book: number;
+  /** Measured value; null if not measured yet, undefined if this setup can't show it. */
+  lab?: number | null;
+  unit: string;
+  digits: number;
+}
+
+export interface ExamPart {
+  question: TextKey;
+  /** Worked solution, one line each, numbers already filled in. */
+  steps: string[];
+  results: ExamResult[];
+  /** A written answer, for parts that ask "explain". */
+  answer?: TextKey;
+  note?: TextKey;
+}
+
+/** A board-exam style problem built from the current setup and run. */
+export interface ExamSheet {
+  stem: TextKey;
+  /** Fills the {placeholders} in every text of the sheet. */
+  values: Record<string, string>;
+  note?: TextKey;
+  parts: ExamPart[];
+}
+
 export interface Readout {
   label: TextKey;
   /** null means "not measured yet". */
@@ -132,6 +161,7 @@ export interface ExperimentModule {
   /** An instantaneous velocity change, whose acceleration cannot be plotted. */
   impact?(state: SimState, params: Params): { t: number; dv: readonly number[] } | null;
   readouts(state: SimState, params: Params, t: number): Readout[];
+  exam?(state: SimState, params: Params): ExamSheet;
 
   draw(ctx: CanvasRenderingContext2D, view: Viewport, scene: Scene): void;
   /** Name of the thing at this point that can be dragged, or null. */

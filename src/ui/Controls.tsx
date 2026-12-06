@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Simulation } from '../core/simulation';
 import type { ParamSpec } from '../core/types';
-import { t } from '../i18n';
+import { localDigits, t } from '../i18n';
 import { useSimulation } from './hooks';
 
 /** 4x is for long flights, e.g. on the Moon. */
@@ -26,7 +26,7 @@ export function Transport({ sim }: { sim: Simulation }) {
             aria-pressed={sim.speed === speed}
             onClick={() => sim.dispatch({ type: 'setSpeed', value: speed })}
           >
-            {speed}×
+            {localDigits(String(speed))}×
           </button>
         ))}
       </div>

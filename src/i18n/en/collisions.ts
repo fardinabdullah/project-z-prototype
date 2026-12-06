@@ -90,4 +90,20 @@ export const collisions = {
   'collisions.loss.reply3': 'Yes. Total energy is conserved, but it is no longer all kinetic.',
   'collisions.loss.explanation':
     'The joined carts have twice the mass and half the speed. Kinetic energy is ½mv², so it becomes 2 × (½)² = ½ of what it was. With a heavier target more is lost, and with a lighter one less. If two equal carts meet head-on at equal speeds and stick, all of it is lost.',
+
+  'collisions.exam.stem':
+    'Cart A of mass {mA} kg moves at {vA} m/s and cart B of mass {mB} kg moves at {vB} m/s along the same straight track. They collide.',
+  'collisions.exam.momentum': 'Find the total momentum before the collision.',
+  'collisions.exam.stick':
+    'If the carts stick together, find their common velocity and the kinetic energy lost.',
+  'collisions.exam.elastic': 'If the collision is elastic, find the velocity of each cart afterwards.',
+  'collisions.exam.tryStick': 'To check with the lab, choose Perfectly inelastic in Explore and run.',
+  'collisions.exam.tryElastic': 'To check with the lab, choose Elastic in Explore and run.',
+  'collisions.exam.noImpact':
+    'With these velocities the carts never meet. Make A faster than B to get a collision.',
+  'collisions.exam.total': 'Total momentum',
+  'collisions.exam.common': 'Common velocity',
+  'collisions.exam.lostEnergy': 'Kinetic energy lost',
+  'collisions.exam.vA': 'A afterwards',
+  'collisions.exam.vB': 'B afterwards',
 } as const;

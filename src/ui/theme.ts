@@ -11,6 +11,6 @@ export const colors = {
 } as const;
 
 export const fonts = {
-  sans: '"IBM Plex Sans", system-ui, sans-serif',
-  mono: '"IBM Plex Mono", ui-monospace, monospace',
+  sans: '"IBM Plex Sans", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif',
+  mono: '"IBM Plex Mono", "Noto Sans Bengali", "Nirmala UI", ui-monospace, monospace',
 } as const;

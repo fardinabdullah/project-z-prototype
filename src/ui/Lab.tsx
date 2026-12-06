@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Simulation } from '../core/simulation';
 import type { ExperimentModule } from '../core/types';
+import { Exam } from '../features/exam/Exam';
 import { Graphs } from '../features/graphs/Graphs';
 import { Predict, useRunner } from '../features/predict/Predict';
 import { PredictionRunner } from '../features/predict/runner';
-import { t } from '../i18n';
+import { formatNumber, t } from '../i18n';
 import { Controls, Transport } from './Controls';
 import { useAnimationLoop } from './hooks';
 import { Readouts } from './Readouts';
 import { SimCanvas } from './SimCanvas';
 
-type Mode = 'explore' | 'predict';
+type Mode = 'explore' | 'predict' | 'exam';
 
 export function Lab({ experiment }: { experiment: ExperimentModule }) {
   const [sim] = useState(() => new Simulation(experiment));
@@ -37,8 +38,8 @@ export function Lab({ experiment }: { experiment: ExperimentModule }) {
   const runLabel =
     predicting && runs.length > 1
       ? t('predict.runningOf', {
-          n: String(runner.runIndex + 1),
-          total: String(runs.length),
+          n: formatNumber(runner.runIndex + 1, 0),
+          total: formatNumber(runs.length, 0),
           label: t(runs[runner.runIndex]!.label),
         })
       : null;
@@ -61,7 +62,7 @@ export function Lab({ experiment }: { experiment: ExperimentModule }) {
       </div>
       <div className="side">
         <div className="modes" role="group" aria-label={t('mode.label')}>
-          {(['explore', 'predict'] as const).map((name) => (
+          {(['explore', 'predict', 'exam'] as const).map((name) => (
             <button
               key={name}
               aria-pressed={mode === name && tab === 'panel'}
@@ -78,7 +79,9 @@ export function Lab({ experiment }: { experiment: ExperimentModule }) {
             {t('mode.graphs')}
           </button>
         </div>
-        {predicting ? <Predict runner={runner} /> : <Controls sim={sim} />}
+        {mode === 'predict' && <Predict runner={runner} />}
+        {mode === 'explore' && <Controls sim={sim} />}
+        {mode === 'exam' && <Exam sim={sim} />}
       </div>
       {secret ? (
         <section className="graphs" aria-label={t('graphs.title')}>

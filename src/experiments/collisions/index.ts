@@ -10,6 +10,7 @@ import {
   momentum,
   step,
 } from './physics';
+import { exam } from './exam';
 import { questions } from './questions';
 
 const mass = { unit: 'kg', min: 0.1, max: 5, step: 0.1, default: 1 };
@@ -93,6 +94,7 @@ export const collisions: ExperimentModule = {
     ];
   },
 
+  exam,
   draw,
   grab,
   drag,
