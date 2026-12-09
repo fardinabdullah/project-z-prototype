@@ -1,4 +1,5 @@
 import { collisions } from './en/collisions';
+import { computer } from './en/computer';
 import { pendulum } from './en/pendulum';
 import { projectile } from './en/projectile';
 
@@ -8,8 +9,8 @@ import { projectile } from './en/projectile';
  */
 export const en = {
   'app.name': 'Project Z',
-  'app.tagline': 'Mechanics Lab',
-  'app.nav': 'Experiments',
+  'app.tagline': 'Science Lab',
+  'app.nav': 'Labs',
 
   'common.gravity': 'Gravity',
   'common.earth': 'Earth',
@@ -70,6 +71,7 @@ export const en = {
   ...pendulum,
   ...projectile,
   ...collisions,
+  ...computer,
 
   'app.switchLanguage': 'বাংলা',
   'app.switchLabel': 'Switch to Bangla',

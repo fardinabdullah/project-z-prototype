@@ -1,5 +1,6 @@
 import type { TextKey } from '.';
 import { collisions } from './bn/collisions';
+import { computer } from './bn/computer';
 import { pendulum } from './bn/pendulum';
 import { projectile } from './bn/projectile';
 
@@ -9,8 +10,8 @@ import { projectile } from './bn/projectile';
  */
 export const bn: Record<TextKey, string> = {
   'app.name': 'Project Z',
-  'app.tagline': 'মেকানিক্স ল্যাব',
-  'app.nav': 'পরীক্ষণসমূহ',
+  'app.tagline': 'বিজ্ঞান ল্যাব',
+  'app.nav': 'ল্যাবসমূহ',
   'app.switchLanguage': 'English',
   'app.switchLabel': 'ইংরেজিতে দেখো',
 
@@ -88,4 +89,5 @@ export const bn: Record<TextKey, string> = {
   ...pendulum,
   ...projectile,
   ...collisions,
+  ...computer,
 };

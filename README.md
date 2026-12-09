@@ -1,6 +1,6 @@
-# Project Z: Mechanics Lab
+# Project Z: Science Lab
 
-A free classical mechanics lab that runs entirely in the browser, in Bangla and
+A free science lab that runs entirely in the browser, in Bangla and
 English. There is no sign-up, server or tracking.
 
 It is built first for SSC and HSC students in Bangladesh, then for university lab
@@ -13,11 +13,15 @@ collisions. Each has live calculus graphs, prediction questions and a board-exam
 style problem built from the student's own run. The whole app is in Bangla, with
 English one click away.
 
+A **Computer** section follows one keypress from the key switch to light on the
+screen, in 11 steps, for the SSC and HSC ICT syllabus.
+
 | Phase | Contents | |
 | --- | --- | --- |
 | 1 | Pendulum, live graphs, physics tests, deployment | Done |
 | 2 | Projectile, collisions, Predict → Run → Compare → Explain | Done |
 | 3 | Bangla, exam problems built from each run | Done |
+| 3b | Computer: from key to screen | Done |
 | 4 | Mentor Kinetic, Minds Behind the Field | Next |
 | 5 | Challenges and share links, XP and badges, landing page, offline app | |
 | 6 | Lab data tools: data table, CSV and PNG export, fits | |
@@ -53,6 +57,7 @@ folder `dist`.
 src/core/         integrator, fixed-step simulation, experiment interface
 src/experiments/  one folder per experiment
 src/features/     live graphs, prediction questions, exam problems
+src/topics/       sections that are not simulations, such as computer/
 src/ui/           layout, controls, canvas
 src/i18n/         all user-visible text: en/ English, bn/ Bangla
 tests/            physics and simulation tests
@@ -100,6 +105,21 @@ Each question is data: a setup, a way to measure the result, and text. The app
 does not store the right answer. It runs the simulation and judges the prediction
 by what was measured. `tests/predict.test.ts` runs every question and checks that
 the written explanation agrees with the simulation.
+
+### From key to screen
+
+`src/topics/computer/keystroke.ts` holds the whole journey as data: 11 steps,
+which parts of the computer each one uses, and a typical time for each. The total
+is about 27 ms on a desktop with a 60 Hz monitor; most of it is waiting for the
+next USB poll and the next screen refresh. For any letter, digit or space it
+works out the real USB HID key number, the 8-byte report, the Unicode number and
+the bytes in memory. The letter's pixels are rasterised from the font in the
+browser. Students can step through, play it slowly, or run it at real speed.
+`tests/computer.test.ts` checks the key numbers against the USB standard.
+
+Simplifications, stated so a teacher can explain them: the key grid uses the
+visible rows (real keyboards wire keys in their own order), the USB picture shows
+plain bits (real USB re-codes them), and the memory addresses are examples.
 
 ## Add an experiment
 

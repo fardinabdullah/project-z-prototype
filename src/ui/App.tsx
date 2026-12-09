@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { experiments } from '../experiments';
 import { getLanguage, setLanguage, t } from '../i18n';
+import { Computer } from '../topics/computer/Computer';
 import { Lab } from './Lab';
 
 function subscribeToHash(listener: () => void) {
@@ -14,11 +15,13 @@ function subscribeToHash(listener: () => void) {
  */
 export function App() {
   const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash);
+  const computer = hash === '#/computer';
   const experiment = experiments.find((e) => hash === `#/${e.id}`) ?? experiments[0];
+  const title = computer ? t('computer.title') : t(experiment.title);
 
   useEffect(() => {
-    document.title = `${t(experiment.title)} | ${t('app.name')}`;
-  }, [experiment]);
+    document.title = `${title} | ${t('app.name')}`;
+  }, [title]);
 
   return (
     <>
@@ -28,10 +31,13 @@ export function App() {
         </p>
         <nav aria-label={t('app.nav')}>
           {experiments.map((e) => (
-            <a key={e.id} href={`#/${e.id}`} aria-current={e === experiment ? 'page' : undefined}>
+            <a key={e.id} href={`#/${e.id}`} aria-current={!computer && e === experiment ? 'page' : undefined}>
               {t(e.navTitle)}
             </a>
           ))}
+          <a href="#/computer" className="topic" aria-current={computer ? 'page' : undefined}>
+            {t('computer.nav')}
+          </a>
         </nav>
         <button
           className="language"
@@ -43,7 +49,7 @@ export function App() {
         </button>
       </header>
       {/* The key gives each experiment a fresh lab. */}
-      <Lab key={experiment.id} experiment={experiment} />
+      {computer ? <Computer /> : <Lab key={experiment.id} experiment={experiment} />}
     </>
   );
 }
