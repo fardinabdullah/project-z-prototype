@@ -3,6 +3,8 @@ import { Simulation } from '../core/simulation';
 import type { ExperimentModule } from '../core/types';
 import { Exam } from '../features/exam/Exam';
 import { Graphs } from '../features/graphs/Graphs';
+import { Mentor } from '../features/mentor/Mentor';
+import { Minds } from '../features/minds/Minds';
 import { Predict, useRunner } from '../features/predict/Predict';
 import { PredictionRunner } from '../features/predict/runner';
 import { formatNumber, t } from '../i18n';
@@ -79,6 +81,7 @@ export function Lab({ experiment }: { experiment: ExperimentModule }) {
             {t('mode.graphs')}
           </button>
         </div>
+        <Mentor sim={sim} runner={runner} mode={mode} />
         {mode === 'predict' && <Predict runner={runner} />}
         {mode === 'explore' && <Controls sim={sim} />}
         {mode === 'exam' && <Exam sim={sim} />}
@@ -90,6 +93,7 @@ export function Lab({ experiment }: { experiment: ExperimentModule }) {
       ) : (
         <Graphs sim={sim} />
       )}
+      <Minds experiment={experiment} />
     </main>
   );
 }

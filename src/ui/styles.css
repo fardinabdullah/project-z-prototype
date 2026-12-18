@@ -159,7 +159,8 @@ button.quiet {
   grid-template-areas:
     'intro intro'
     'bench controls'
-    'graphs controls';
+    'graphs controls'
+    'minds minds';
   gap: 20px 32px;
   padding-bottom: 48px;
 }
@@ -1291,5 +1292,200 @@ kbd {
   /* Keeps the buttons above from jumping as steps change length. */
   .computer .detail {
     min-height: 460px;
+  }
+}
+
+/* ---------- Mentor Kinetic ---------- */
+
+.mentor {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cyan);
+  border-radius: 8px;
+  background: linear-gradient(135deg, #10203a, var(--panel) 70%);
+}
+
+.mentor.misconception {
+  border-left-color: #f2877b;
+}
+
+.mentor.praise {
+  border-left-color: var(--brass);
+}
+
+.mentor header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.mentor header .quiet {
+  min-height: 32px;
+  margin-left: auto;
+  padding: 0 6px;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.mentor-mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.4;
+}
+
+.mentor-mark circle {
+  fill: var(--cyan);
+  stroke: none;
+}
+
+.mentor-mark .moon {
+  fill: var(--brass);
+}
+
+.mentor p {
+  margin-bottom: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.mentor .mentor-kind {
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mentor.misconception .mentor-kind {
+  color: #f2877b;
+}
+
+.mentor .what-if {
+  color: var(--muted);
+}
+
+.mentor .what-if b {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.mentor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mentor-actions:empty {
+  display: none;
+}
+
+.mentor-actions button {
+  min-height: 36px;
+  font-size: 0.875rem;
+}
+
+.mentor-actions .muted {
+  font-size: 0.8125rem;
+}
+
+.mentor-on {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 0 4px;
+}
+
+/* ---------- Minds Behind the Field ---------- */
+
+.minds {
+  grid-area: minds;
+  margin-top: 8px;
+}
+
+.minds h2 {
+  margin-bottom: 12px;
+}
+
+.minds-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.mind {
+  padding: 16px 18px;
+  border: 1px solid var(--raised);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.mind header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.mind h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.mind header .muted {
+  font-size: 0.8125rem;
+}
+
+.monogram {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--brass);
+  border-radius: 50%;
+  color: var(--brass);
+  font: 600 1.125rem var(--mono);
+}
+
+.mind p {
+  margin-bottom: 8px;
+  line-height: 1.55;
+}
+
+.mind .here {
+  padding-left: 10px;
+  border-left: 2px solid var(--brass);
+}
+
+.mind .here b {
+  color: var(--brass);
+  font-weight: 600;
+}
+
+.mind summary {
+  min-height: 40px;
+  padding-top: 8px;
+  color: var(--cyan);
+  cursor: pointer;
+}
+
+.mind h4 {
+  margin: 10px 0 2px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .minds {
+    margin-top: 28px;
   }
 }

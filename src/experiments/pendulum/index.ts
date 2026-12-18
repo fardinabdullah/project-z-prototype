@@ -3,6 +3,7 @@ import { gravity, NONE } from '../shared';
 import { drag, draw, grab } from './draw';
 import { angularAcceleration, initialState, setup, smallAnglePeriod, step } from './physics';
 import { exam } from './exam';
+import { mentor, minds } from './mentor';
 import { questions } from './questions';
 
 export const pendulum: ExperimentModule = {
@@ -67,6 +68,8 @@ export const pendulum: ExperimentModule = {
   },
 
   exam,
+  mentor,
+  minds,
   draw,
   grab,
   drag,

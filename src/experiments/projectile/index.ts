@@ -3,6 +3,7 @@ import { gravity, NONE } from '../shared';
 import { drag, draw, grab } from './draw';
 import { flight, initialState, levelRange, sample, step } from './physics';
 import { exam } from './exam';
+import { mentor, minds } from './mentor';
 import { questions } from './questions';
 
 export const projectile: ExperimentModule = {
@@ -51,6 +52,8 @@ export const projectile: ExperimentModule = {
   },
 
   exam,
+  mentor,
+  minds,
   draw,
   grab,
   drag,

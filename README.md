@@ -8,10 +8,11 @@ courses.
 
 **Live:** https://fardinabdullah.github.io/project-z-prototype/
 
-**Status:** Phase 3 of 6. Three experiments work: pendulum, projectile and
+**Status:** Phase 4 of 6. Three experiments work: pendulum, projectile and
 collisions. Each has live calculus graphs, prediction questions and a board-exam
 style problem built from the student's own run. The whole app is in Bangla, with
-English one click away.
+English one click away. The mentor Kinetic coaches students through each
+experiment, and a Minds Behind the Field panel connects it to Galileo and Newton.
 
 A **Computer** section follows one keypress from the key switch to light on the
 screen, in 11 steps, for the SSC and HSC ICT syllabus.
@@ -22,8 +23,8 @@ screen, in 11 steps, for the SSC and HSC ICT syllabus.
 | 2 | Projectile, collisions, Predict → Run → Compare → Explain | Done |
 | 3 | Bangla, exam problems built from each run | Done |
 | 3b | Computer: from key to screen | Done |
-| 4 | Mentor Kinetic, Minds Behind the Field | Next |
-| 5 | Challenges and share links, XP and badges, landing page, offline app | |
+| 4 | Mentor Kinetic, Minds Behind the Field | Done |
+| 5 | Challenges and share links, XP and badges, landing page, offline app | Next |
 | 6 | Lab data tools: data table, CSV and PNG export, fits | |
 
 ## Run it locally
@@ -56,7 +57,7 @@ folder `dist`.
 ```
 src/core/         integrator, fixed-step simulation, experiment interface
 src/experiments/  one folder per experiment
-src/features/     live graphs, prediction questions, exam problems
+src/features/     live graphs, prediction questions, exam problems, mentor, Minds
 src/topics/       sections that are not simulations, such as computer/
 src/ui/           layout, controls, canvas
 src/i18n/         all user-visible text: en/ English, bn/ Bangla
@@ -106,6 +107,24 @@ does not store the right answer. It runs the simulation and judges the predictio
 by what was measured. `tests/predict.test.ts` runs every question and checks that
 the written explanation agrees with the simulation.
 
+### The mentor Kinetic
+
+Kinetic is rule-based: no AI service and no network. Each experiment's
+`mentor.ts` holds plain data:
+
+- **tips** for Explore, each with conditions on the setup, e.g. "angle is 44–46°
+  and launch height is at least 1 m" catches "45° always goes farthest";
+- **coaching** for every prediction question: three hints (nudge, stronger hint,
+  explanation), a reply for each wrong answer, and a "what if" question.
+
+The words are in `src/i18n/en/mentor.ts` and `src/i18n/bn/mentor.ts`.
+`getMentorResponse(state)` in `src/features/mentor/engine.ts` is a pure
+function: the state is plain data (experiment, mode, parameters, the current
+prediction), so an AI mentor can later replace it behind the same signature.
+Students can hide Kinetic; the choice is remembered. The introduction appears once
+per visit. `tests/mentor.test.ts` checks that every question has three hints and
+a reply for every wrong answer.
+
 ### From key to screen
 
 `src/topics/computer/keystroke.ts` holds the whole journey as data: 11 steps,
@@ -126,12 +145,14 @@ plain bits (real USB re-codes them), and the memory addresses are examples.
 1. Create `src/experiments/<name>/index.ts` exporting an `ExperimentModule`
    (see `src/core/types.ts`). It supplies the parameters, physics step, drawing,
    dragging, readouts and prediction questions. Use `projectile/` as a model.
+   Add a `mentor.ts` with Kinetic's tips and coaching, and the Minds connection.
 2. Add its text in `src/i18n/en/<name>.ts` and `src/i18n/bn/<name>.ts`, and
-   include both in `src/i18n/en.ts` and `src/i18n/bn.ts`.
+   include both in `src/i18n/en.ts` and `src/i18n/bn.ts`. Mentor lines go in
+   `en/mentor.ts` and `bn/mentor.ts`.
 3. Register it in `src/experiments/index.ts`. The menu and its address,
    `#/<id>`, follow from that.
 4. Add tests comparing it with a known analytic result, and add its questions to
-   the table in `tests/predict.test.ts`.
+   the tables in `tests/predict.test.ts` and `tests/mentor.test.ts`.
 
 ## Libraries
 

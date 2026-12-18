@@ -1,4 +1,5 @@
 import type { TextKey } from '../i18n';
+import type { MentorContent } from '../features/mentor/types';
 
 /** Parameter values, in the units declared by each ParamSpec. */
 export type Params = Readonly<Record<string, number>>;
@@ -162,6 +163,10 @@ export interface ExperimentModule {
   impact?(state: SimState, params: Params): { t: number; dv: readonly number[] } | null;
   readouts(state: SimState, params: Params, t: number): Readout[];
   exam?(state: SimState, params: Params): ExamSheet;
+  /** What the mentor Kinetic knows about this experiment. */
+  mentor?: MentorContent;
+  /** How this experiment connects to Galileo's and Newton's work. */
+  minds?: { galileo: TextKey; newton: TextKey };
 
   draw(ctx: CanvasRenderingContext2D, view: Viewport, scene: Scene): void;
   /** Name of the thing at this point that can be dragged, or null. */
