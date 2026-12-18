@@ -1,7 +1,9 @@
 import type { ExperimentModule } from '../../core/types';
-import { gravity, NONE } from '../shared';
+import { gravity, NONE } from '../shared/params';
 import { drag, draw, grab } from './draw';
 import { flight, initialState, levelRange, sample, step } from './physics';
+import { challenges } from './challenges';
+import { fits, results } from './data';
 import { exam } from './exam';
 import { mentor, minds } from './mentor';
 import { questions } from './questions';
@@ -19,6 +21,8 @@ export const projectile: ExperimentModule = {
     { key: 'height', label: 'projectile.height', unit: 'm', min: 0, max: 50, step: 0.5, default: 0 },
     gravity,
     { key: 'drag', label: 'projectile.drag', unit: '1/m', min: 0, max: 0.1, step: 0.001, default: 0 },
+    // Centre of a target zone on the ground, used by challenges; 0 means no target.
+    { key: 'target', label: 'projectile.target', unit: 'm', min: 0, max: 300, step: 0.5, default: 0, hidden: true },
   ],
   channels: [
     {
@@ -53,6 +57,9 @@ export const projectile: ExperimentModule = {
 
   exam,
   mentor,
+  challenges,
+  results,
+  fits,
   minds,
   draw,
   grab,

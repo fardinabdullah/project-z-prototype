@@ -8,7 +8,7 @@ import {
   smallAnglePeriod,
   toRadians,
 } from '../src/experiments/pendulum/physics';
-import { NONE } from '../src/experiments/shared';
+import { NONE } from '../src/experiments/shared/params';
 
 const base = { length: 1, angle: 5, mass: 1, gravity: 9.81, damping: 0 };
 

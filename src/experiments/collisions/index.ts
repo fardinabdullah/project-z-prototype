@@ -1,5 +1,5 @@
 import type { ExperimentModule, Range } from '../../core/types';
-import { NONE } from '../shared';
+import { NONE } from '../shared/params';
 import { drag, draw, grab } from './draw';
 import {
   collide,
@@ -10,6 +10,8 @@ import {
   momentum,
   step,
 } from './physics';
+import { challenges } from './challenges';
+import { fits, results } from './data';
 import { exam } from './exam';
 import { mentor, minds } from './mentor';
 import { questions } from './questions';
@@ -97,6 +99,9 @@ export const collisions: ExperimentModule = {
 
   exam,
   mentor,
+  challenges,
+  results,
+  fits,
   minds,
   draw,
   grab,

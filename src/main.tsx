@@ -4,8 +4,9 @@ import '@fontsource/ibm-plex-sans/latin-600.css';
 import { StrictMode, useEffect, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getLanguage, subscribeToLanguage } from './i18n';
-import { App } from './ui/App';
-import './ui/styles.css';
+import { App } from './app/App';
+import { registerOffline } from './pwa/register';
+import './styles/index.css';
 
 /** Changing language rebuilds the page, so every canvas redraws in the new text. */
 function Root() {
@@ -21,3 +22,5 @@ createRoot(document.getElementById('root')!).render(
     <Root />
   </StrictMode>,
 );
+
+registerOffline();

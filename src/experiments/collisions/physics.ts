@@ -1,5 +1,5 @@
 import type { Params, SimState } from '../../core/types';
-import { NONE } from '../shared';
+import { NONE } from '../shared/params';
 
 /**
  * Two carts on a frictionless track. Between impacts each moves at constant

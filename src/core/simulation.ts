@@ -24,7 +24,9 @@ export type Action =
   | { type: 'step' }
   | { type: 'restart' }
   | { type: 'defaults' }
-  | { type: 'setSpeed'; value: number };
+  | { type: 'setSpeed'; value: number }
+  /** Fix these parameters so drags and sliders cannot change them, e.g. in a challenge. */
+  | { type: 'lock'; keys: readonly string[] };
 
 export interface Snapshot {
   experiment: string;
@@ -41,6 +43,10 @@ export class Simulation {
   history: MotionSample[] = [];
   /** Bumped on each event; React compares these to know when to re-render. */
   versions = { change: 0, tick: 0 };
+  /** Counts fresh runs, so a result can be credited to exactly one run. */
+  run = 0;
+  /** Parameters that setParams and defaults leave alone. */
+  locked: ReadonlySet<string> = new Set();
   private steps = 0;
   private sampleEvery = SAMPLE_EVERY;
   private accumulator = 0;
@@ -69,7 +75,10 @@ export class Simulation {
   dispatch(action: Action): void {
     switch (action.type) {
       case 'setParams': {
-        const next = this.withValues(this.params, action.values);
+        const free = Object.fromEntries(
+          Object.entries(action.values).filter(([key]) => !this.locked.has(key)),
+        );
+        const next = this.withValues(this.params, free);
         if (Object.keys(next).every((key) => next[key] === this.params[key])) return;
         this.params = next;
         // A changed parameter starts a fresh run, so one run never mixes two
@@ -96,9 +105,14 @@ export class Simulation {
       case 'restart':
         this.restart();
         break;
-      case 'defaults':
-        this.params = defaultParams(this.experiment);
+      case 'defaults': {
+        const kept = Object.fromEntries([...this.locked].map((key) => [key, this.params[key]!]));
+        this.params = this.withValues(defaultParams(this.experiment), kept);
         this.restart();
+        break;
+      }
+      case 'lock':
+        this.locked = new Set(action.keys);
         break;
       case 'setSpeed':
         this.speed = action.value;
@@ -166,6 +180,7 @@ export class Simulation {
   }
 
   private restart(): void {
+    this.run += 1;
     this.state = this.experiment.initialState(this.params);
     this.steps = 0;
     this.accumulator = 0;

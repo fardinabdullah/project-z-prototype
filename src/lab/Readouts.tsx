@@ -1,6 +1,6 @@
 import type { Simulation } from '../core/simulation';
 import { formatNumber, t } from '../i18n';
-import { useSimulation } from './hooks';
+import { useSimulation } from '../ui/hooks';
 
 export function Readouts({ sim }: { sim: Simulation }) {
   useSimulation(sim, 'tick');

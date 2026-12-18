@@ -1,6 +1,6 @@
 import type { ExamSheet, Params, SimState } from '../../core/types';
-import { NONE } from '../shared';
-import { line, num } from '../shared-exam';
+import { NONE } from '../shared/params';
+import { line, num } from '../shared/exam';
 import { setup, smallAnglePeriod } from './physics';
 
 /** Above this the small-angle formula is off by more than about 0.4%. */

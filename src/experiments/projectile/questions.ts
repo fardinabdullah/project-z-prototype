@@ -1,5 +1,5 @@
 import type { PredictionQuestion, SimState } from '../../core/types';
-import { NONE, trend } from '../shared';
+import { NONE, trend } from '../shared/params';
 
 const measured = { label: 'projectile.range', unit: 'm', digits: 2 } as const;
 const range = (state: SimState) => (state[5] === NONE ? null : state[0]!);

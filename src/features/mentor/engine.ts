@@ -44,6 +44,11 @@ export function getMentorResponse(state: MentorState): MentorResponse {
     }
   }
 
+  // Tips could give a challenge away, so Kinetic only gives advice on method.
+  if (state.mode === 'challenge') {
+    return { kind: 'observation', id: 'challenge', text: t('mentor.challenge') };
+  }
+
   if (state.mode === 'exam') {
     return { kind: 'observation', id: 'exam', text: t('mentor.exam') };
   }

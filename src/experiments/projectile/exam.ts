@@ -1,6 +1,6 @@
 import type { ExamSheet, Params, SimState } from '../../core/types';
-import { NONE } from '../shared';
-import { line, num } from '../shared-exam';
+import { NONE } from '../shared/params';
+import { line, num } from '../shared/exam';
 
 export function exam(state: SimState, p: Params): ExamSheet {
   const [v, angle, g] = [p.speed!, p.angle!, p.gravity!];

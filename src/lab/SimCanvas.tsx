@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'rea
 import type { Simulation } from '../core/simulation';
 import type { Params, Point } from '../core/types';
 import { t } from '../i18n';
-import { useCanvas } from './hooks';
+import { useCanvas } from '../ui/hooks';
 
 interface Props {
   sim: Simulation;

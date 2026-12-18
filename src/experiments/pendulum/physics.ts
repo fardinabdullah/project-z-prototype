@@ -1,6 +1,6 @@
 import { rk4 } from '../../core/integrator';
 import type { Params, SimState } from '../../core/types';
-import { NONE } from '../shared';
+import { NONE } from '../shared/params';
 
 /**
  * A point mass on a light, rigid rod. (A real string would go slack above 90°.)

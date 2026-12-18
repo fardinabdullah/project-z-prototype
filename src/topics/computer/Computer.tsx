@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { record } from '../../features/progress/store';
 import { formatNumber, t } from '../../i18n';
 import { Diagram } from './Diagram';
 import { StageText, StageVisual, keyLabel } from './Details';
@@ -38,6 +39,15 @@ export function Computer() {
   const figure = useRef<HTMLElement>(null);
 
   const stage = STAGES[index]!;
+
+  // Following a key all the way to the screen earns a badge, once per visit to this page.
+  const finished = useRef(false);
+  useEffect(() => {
+    if (index === LAST && !finished.current) {
+      finished.current = true;
+      record({ type: 'walkthrough' });
+    }
+  }, [index]);
 
   const send = useCallback((char: string) => {
     const info = describeKey(char);
@@ -110,7 +120,7 @@ export function Computer() {
   const screen = index === LAST ? text : text.slice(0, -1);
 
   return (
-    <main className="computer">
+    <main className="computer" id="main" tabIndex={-1}>
       <div className="intro">
         <h1>{t('computer.title')}</h1>
         <p>{t('computer.summary')}</p>

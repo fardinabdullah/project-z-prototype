@@ -8,11 +8,14 @@ courses.
 
 **Live:** https://fardinabdullah.github.io/project-z-prototype/
 
-**Status:** Phase 4 of 6. Three experiments work: pendulum, projectile and
-collisions. Each has live calculus graphs, prediction questions and a board-exam
-style problem built from the student's own run. The whole app is in Bangla, with
-English one click away. The mentor Kinetic coaches students through each
-experiment, and a Minds Behind the Field panel connects it to Galileo and Newton.
+**Status:** all six prototype phases are done. Three experiments work: pendulum,
+projectile and collisions. Each has live calculus graphs, prediction questions, a
+board-exam style problem built from the student's own run, challenges to share,
+and a lab notebook that fits a straight line to recorded runs. The whole app is in
+Bangla, with English one click away. The mentor Kinetic coaches students through
+each experiment, and a Minds Behind the Field panel connects it to Galileo and
+Newton. Students earn XP, badges and daily streaks, and after the first visit the
+site works offline and can be installed to a phone's home screen.
 
 A **Computer** section follows one keypress from the key switch to light on the
 screen, in 11 steps, for the SSC and HSC ICT syllabus.
@@ -24,8 +27,8 @@ screen, in 11 steps, for the SSC and HSC ICT syllabus.
 | 3 | Bangla, exam problems built from each run | Done |
 | 3b | Computer: from key to screen | Done |
 | 4 | Mentor Kinetic, Minds Behind the Field | Done |
-| 5 | Challenges and share links, XP and badges, landing page, offline app | Next |
-| 6 | Lab data tools: data table, CSV and PNG export, fits | |
+| 5 | Challenges and share links, XP and badges, landing page, offline app | Done |
+| 6 | Lab data tools: data table, CSV and PNG export, fits | Done |
 
 ## Run it locally
 
@@ -55,13 +58,28 @@ folder `dist`.
 ## How it works
 
 ```
+src/app/          the shell: routing, masthead, home page
+src/lab/          the lab page: canvas, controls, readouts
 src/core/         integrator, fixed-step simulation, experiment interface
-src/experiments/  one folder per experiment
-src/features/     live graphs, prediction questions, exam problems, mentor, Minds
+src/experiments/  one folder per experiment, plus shared/ helpers
+  <name>/         index (physics, drawing), questions, exam, mentor,
+                  challenges, data (results and fits)
+src/features/     one folder per feature, independent of any experiment:
+  graphs/         live position, velocity and acceleration graphs
+  predict/        Predict, Run, Compare, Explain
+  exam/           board-exam problems built from a run
+  mentor/         Kinetic, the rule-based mentor
+  minds/          Minds Behind the Field
+  challenges/     challenge runner, share links
+  progress/       XP, badges, streaks
+  data/           lab notebook: table, CSV, PNG, line fits
 src/topics/       sections that are not simulations, such as computer/
-src/ui/           layout, controls, canvas
+src/pwa/          service worker and its registration
+src/ui/           shared hooks, canvas helpers, colours
+src/styles/       CSS, one file per area
 src/i18n/         all user-visible text: en/ English, bn/ Bangla
-tests/            physics and simulation tests
+scripts/          icons.mjs draws the app icons
+tests/            physics, simulation and feature tests
 ```
 
 1. A slider or drag sends an **action** to the `Simulation`.
@@ -140,19 +158,57 @@ Simplifications, stated so a teacher can explain them: the key grid uses the
 visible rows (real keyboards wire keys in their own order), the USB picture shows
 plain bits (real USB re-codes them), and the memory addresses are examples.
 
+### Challenges
+
+Each experiment lists its challenges in `challenges.ts`: a starting setup, the
+parameters the student may not change, and a check that turns a finished run
+into a result. `ChallengeRunner` counts every run that gives a result as one
+try. A share link such as `#/projectile?challenge=marsTarget&seed=57&tries=3`
+gives a friend the same target (the seed fixes it) and shows the score to beat.
+Phones use the system share sheet; other browsers copy the link.
+
+### Progress
+
+XP, badges and the daily streak live in `localStorage` only, under
+`projectz.progress`. `apply(progress, event, today)` in
+`src/features/progress/progress.ts` is a pure function, so every rule is
+tested. Repeating a question earns a little XP; solving a challenge in fewer
+tries earns more.
+
+### Lab notebook
+
+Each experiment's `data.ts` names the results worth recording (the measured
+period, the range, momentum before and after) and the straight-line fits that
+turn them into a law: T² against L gives g = 4π²/slope, range against v² gives
+g = sin 2θ/slope, and momentum after against before has slope 1. The table keeps
+up to 200 runs in this browser and downloads as CSV with plain digits, so Excel
+and Google Sheets read it in either language. The graphs and the fit plot save
+as PNG.
+
+### Offline
+
+`vite.config.ts` writes `sw.js` at build time with the exact list of files in
+that build. The service worker saves them all on the first visit, serves pages
+network-first (so updates arrive) and everything else from the cache. Each build
+gets a new cache and removes the old one. The service worker only runs in the
+built site, never in `npm run dev`. To redraw the app icons, run
+`node scripts/icons.mjs`.
+
 ## Add an experiment
 
 1. Create `src/experiments/<name>/index.ts` exporting an `ExperimentModule`
    (see `src/core/types.ts`). It supplies the parameters, physics step, drawing,
    dragging, readouts and prediction questions. Use `projectile/` as a model.
-   Add a `mentor.ts` with Kinetic's tips and coaching, and the Minds connection.
+   Add a `mentor.ts` with Kinetic's tips and coaching, and the Minds connection,
+   a `challenges.ts`, and a `data.ts` with its results and fits.
 2. Add its text in `src/i18n/en/<name>.ts` and `src/i18n/bn/<name>.ts`, and
    include both in `src/i18n/en.ts` and `src/i18n/bn.ts`. Mentor lines go in
    `en/mentor.ts` and `bn/mentor.ts`.
 3. Register it in `src/experiments/index.ts`. The menu and its address,
    `#/<id>`, follow from that.
 4. Add tests comparing it with a known analytic result, and add its questions to
-   the tables in `tests/predict.test.ts` and `tests/mentor.test.ts`.
+   the tables in `tests/predict.test.ts` and `tests/mentor.test.ts`. Add its
+   challenges to the solvable table in `tests/challenges.test.ts`.
 
 ## Libraries
 

@@ -1,6 +1,6 @@
 import type { ExamSheet, Params, SimState } from '../../core/types';
-import { NONE } from '../shared';
-import { line, num, term } from '../shared-exam';
+import { NONE } from '../shared/params';
+import { line, num, term } from '../shared/exam';
 import { kineticEnergy, momentum } from './physics';
 
 export function exam(state: SimState, p: Params): ExamSheet {

@@ -11,6 +11,8 @@ export const projectile: Record<keyof typeof english, string> = {
   'projectile.angle': 'নিক্ষেপণ কোণ',
   'projectile.height': 'নিক্ষেপণ উচ্চতা',
   'projectile.drag': 'বায়ুর বাধা, k',
+  'projectile.target': 'লক্ষ্য',
+  'projectile.landedAt': 'যেখানে পড়ল',
   'projectile.vertical': 'উল্লম্ব',
   'projectile.horizontal': 'অনুভূমিক',
   'projectile.graphY': 'উচ্চতা, y (m)',

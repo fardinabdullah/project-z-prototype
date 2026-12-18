@@ -1,4 +1,4 @@
-import type { ParamSpec } from '../core/types';
+import type { ParamSpec } from '../../core/types';
 
 /** Marks a time or measurement that has not happened yet. */
 export const NONE = -1;

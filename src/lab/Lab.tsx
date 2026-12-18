@@ -1,28 +1,48 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Simulation } from '../core/simulation';
 import type { ExperimentModule } from '../core/types';
+import { Challenges } from '../features/challenges/Challenges';
+import type { ChallengeLink } from '../features/challenges/link';
+import { ChallengeRunner } from '../features/challenges/runner';
+import { DataTools } from '../features/data/DataTools';
 import { Exam } from '../features/exam/Exam';
 import { Graphs } from '../features/graphs/Graphs';
 import { Mentor } from '../features/mentor/Mentor';
 import { Minds } from '../features/minds/Minds';
 import { Predict, useRunner } from '../features/predict/Predict';
 import { PredictionRunner } from '../features/predict/runner';
+import { record } from '../features/progress/store';
 import { formatNumber, t } from '../i18n';
 import { Controls, Transport } from './Controls';
-import { useAnimationLoop } from './hooks';
+import { useAnimationLoop } from '../ui/hooks';
 import { Readouts } from './Readouts';
 import { SimCanvas } from './SimCanvas';
 
-type Mode = 'explore' | 'predict' | 'exam';
+type Mode = 'explore' | 'predict' | 'challenge' | 'exam';
+const MODES: readonly Mode[] = ['explore', 'predict', 'challenge', 'exam'];
 
-export function Lab({ experiment }: { experiment: ExperimentModule }) {
+interface Props {
+  experiment: ExperimentModule;
+  /** A challenge opened from a share link. */
+  link?: ChallengeLink | null;
+}
+
+export function Lab({ experiment, link = null }: Props) {
   const [sim] = useState(() => new Simulation(experiment));
   const [runner] = useState(() => new PredictionRunner(sim));
-  const [mode, setMode] = useState<Mode>('explore');
+  const [challenges] = useState(
+    () =>
+      new ChallengeRunner(sim, (challenge, tries) =>
+        record({ type: 'challenge', experiment: experiment.id, challenge: challenge.id, tries }),
+      ),
+  );
+  const linked = experiment.challenges?.find((c) => c.id === link?.challenge) ?? null;
+  const [mode, setMode] = useState<Mode>(linked ? 'challenge' : 'explore');
   // Phones show either the side panel or the graphs; wide screens show both.
   const [tab, setTab] = useState<'panel' | 'graphs'>('panel');
   useAnimationLoop(sim);
   useRunner(runner);
+  useSyncExternalStore(challenges.subscribe, () => challenges.version);
 
   // Start moving at once, unless the visitor's system asks for less motion.
   useEffect(() => {
@@ -33,6 +53,36 @@ export function Lab({ experiment }: { experiment: ExperimentModule }) {
 
   const predicting = mode === 'predict';
   useEffect(() => (predicting ? runner.attach() : undefined), [predicting, runner]);
+
+  // A shared link starts its challenge once; after that the student picks freely.
+  const pendingLink = useRef(linked);
+  useEffect(() => {
+    if (mode !== 'challenge') return;
+    const detach = challenges.attach();
+    if (pendingLink.current && link) {
+      challenges.start(pendingLink.current, link.seed);
+      pendingLink.current = null;
+    }
+    return detach;
+  }, [mode, challenges, link]);
+
+  // Each finished Predict, Run, Compare, Explain loop earns XP once.
+  const awarded = useRef(-1);
+  useEffect(
+    () =>
+      runner.subscribe(() => {
+        if (runner.explained && awarded.current !== runner.attempt) {
+          awarded.current = runner.attempt;
+          record({
+            type: 'loop',
+            experiment: experiment.id,
+            question: runner.question.id,
+            correct: runner.correct,
+          });
+        }
+      }),
+    [runner, experiment.id],
+  );
 
   // Before the run, measurements and graph axes would give the answer away.
   const secret = predicting && runner.stage === 'predict';
@@ -52,7 +102,7 @@ export function Lab({ experiment }: { experiment: ExperimentModule }) {
   };
 
   return (
-    <main className="lab" data-tab={tab}>
+    <main className="lab" id="main" tabIndex={-1} data-tab={tab}>
       <div className="intro">
         <h1>{t(experiment.title)}</h1>
         <p>{t(experiment.summary)}</p>
@@ -64,7 +114,7 @@ export function Lab({ experiment }: { experiment: ExperimentModule }) {
       </div>
       <div className="side">
         <div className="modes" role="group" aria-label={t('mode.label')}>
-          {(['explore', 'predict', 'exam'] as const).map((name) => (
+          {MODES.filter((name) => name !== 'challenge' || experiment.challenges?.length).map((name) => (
             <button
               key={name}
               aria-pressed={mode === name && tab === 'panel'}
@@ -83,7 +133,8 @@ export function Lab({ experiment }: { experiment: ExperimentModule }) {
         </div>
         <Mentor sim={sim} runner={runner} mode={mode} />
         {mode === 'predict' && <Predict runner={runner} />}
-        {mode === 'explore' && <Controls sim={sim} />}
+        {mode === 'challenge' && <Challenges sim={sim} runner={challenges} friend={link} />}
+        {(mode === 'explore' || (mode === 'challenge' && challenges.challenge)) && <Controls sim={sim} />}
         {mode === 'exam' && <Exam sim={sim} />}
       </div>
       {secret ? (
@@ -91,7 +142,10 @@ export function Lab({ experiment }: { experiment: ExperimentModule }) {
           <p className="caption">{t('graphs.secret')}</p>
         </section>
       ) : (
-        <Graphs sim={sim} />
+        <>
+          <Graphs sim={sim} />
+          <DataTools sim={sim} />
+        </>
       )}
       <Minds experiment={experiment} />
     </main>

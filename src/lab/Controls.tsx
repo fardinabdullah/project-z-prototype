@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Simulation } from '../core/simulation';
 import type { ParamSpec } from '../core/types';
 import { localDigits, t } from '../i18n';
-import { useSimulation } from './hooks';
+import { useSimulation } from '../ui/hooks';
 
 /** 4x is for long flights, e.g. on the Moon. */
 const SPEEDS = [0.25, 1, 4];
@@ -44,10 +44,11 @@ export function Controls({ sim }: { sim: Simulation }) {
           {t('controls.defaults')}
         </button>
       </div>
-      {sim.experiment.params.map((spec) => (
+      {sim.experiment.params.filter((spec) => !spec.hidden).map((spec) => (
         <ParamControl
           key={spec.key}
           spec={spec}
+          disabled={sim.locked.has(spec.key)}
           value={sim.params[spec.key]!}
           onChange={(value) => sim.dispatch({ type: 'setParams', values: { [spec.key]: value } })}
         />
@@ -58,11 +59,12 @@ export function Controls({ sim }: { sim: Simulation }) {
 
 interface ParamControlProps {
   spec: ParamSpec;
+  disabled: boolean;
   value: number;
   onChange: (value: number) => void;
 }
 
-function ParamControl({ spec, value, onChange }: ParamControlProps) {
+function ParamControl({ spec, value, onChange, disabled }: ParamControlProps) {
   // While typing, keep the raw text: "1." and "" are not numbers yet.
   const [draft, setDraft] = useState<string | null>(null);
   const name = t(spec.label);
@@ -73,7 +75,7 @@ function ParamControl({ spec, value, onChange }: ParamControlProps) {
   };
 
   return (
-    <div className="param">
+    <fieldset className="param" disabled={disabled}>
       <label htmlFor={`param-${spec.key}`}>{name}</label>
       <span className="param-value">
         <input
@@ -112,6 +114,6 @@ function ParamControl({ spec, value, onChange }: ParamControlProps) {
           ))}
         </div>
       )}
-    </div>
+    </fieldset>
   );
 }

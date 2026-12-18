@@ -17,6 +17,8 @@ export class PredictionRunner {
   /** Index of the chosen reason in the Explain stage. */
   reason: number | null = null;
   explained = false;
+  /** Counts loaded questions, so each attempt is rewarded once. */
+  attempt = 0;
   /** Bumped on every change; React compares it to know when to re-render. */
   version = 0;
   private index = 0;
@@ -99,6 +101,7 @@ export class PredictionRunner {
   };
 
   private load(index: number): void {
+    this.attempt += 1;
     this.index = index;
     this.stage = 'predict';
     this.prediction = null;

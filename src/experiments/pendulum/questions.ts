@@ -1,5 +1,5 @@
 import type { PredictionQuestion, SimState } from '../../core/types';
-import { NONE, trend } from '../shared';
+import { NONE, trend } from '../shared/params';
 
 const measured = { label: 'pendulum.measured', unit: 's', digits: 3 } as const;
 const period = (state: SimState) => (state[4] === NONE ? null : state[4]!);

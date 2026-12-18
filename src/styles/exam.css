@@ -1,0 +1,75 @@
+
+.exam .caption {
+  margin-bottom: 12px;
+}
+
+.exam .stem {
+  padding: 12px;
+  border-left: 3px solid var(--brass);
+  background: var(--panel);
+}
+
+.exam .parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exam .parts > li {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--raised);
+}
+
+.exam h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.part-label {
+  color: var(--brass);
+}
+
+.working {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--panel);
+  font: 500 0.875rem/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.results {
+  width: 100%;
+  margin-bottom: 8px;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.results th,
+.results td {
+  padding: 6px 8px 6px 0;
+  border-top: 1px solid var(--raised);
+  text-align: left;
+  vertical-align: top;
+}
+
+.results thead th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.results td {
+  font-family: var(--mono);
+}
+
+.results td b {
+  color: var(--brass);
+  font-weight: 500;
+}
+
+.results small {
+  color: var(--muted);
+  font-family: var(--sans);
+}

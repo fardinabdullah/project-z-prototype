@@ -4,6 +4,7 @@ export const colors = {
   muted: '#93a4bd',
   line: '#34445f',
   faint: '#18233a',
+  panel: '#0e1625',
   brass: '#f0b65a',
   position: '#f0b65a',
   velocity: '#6fd3e3',

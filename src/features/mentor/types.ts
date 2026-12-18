@@ -47,7 +47,7 @@ export interface MentorContent {
 /** What the mentor can see. Serialisable, so an AI mentor could receive the same thing. */
 export interface MentorState {
   experiment: string;
-  mode: 'explore' | 'predict' | 'exam';
+  mode: 'explore' | 'predict' | 'challenge' | 'exam';
   params: Params;
   introSeen: boolean;
   /** How many hints the student has asked for in this situation. */

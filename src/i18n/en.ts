@@ -1,6 +1,7 @@
 import { collisions } from './en/collisions';
 import { computer } from './en/computer';
 import { mentor } from './en/mentor';
+import { play } from './en/play';
 import { pendulum } from './en/pendulum';
 import { projectile } from './en/projectile';
 
@@ -74,6 +75,7 @@ export const en = {
   ...collisions,
   ...computer,
   ...mentor,
+  ...play,
 
   'app.switchLanguage': 'বাংলা',
   'app.switchLabel': 'Switch to Bangla',

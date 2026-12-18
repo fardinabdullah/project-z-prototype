@@ -1,0 +1,174 @@
+:root {
+  color-scheme: dark;
+  --space: #080d16;
+  --panel: #0e1625;
+  --raised: #18233a;
+  --line: #34445f;
+  --ink: #e6ecf5;
+  --muted: #93a4bd;
+  --brass: #f0b65a;
+  --cyan: #6fd3e3;
+  /* Plex has no Bengali letters; these system fonts supply them. */
+  --sans: 'IBM Plex Sans', 'Noto Sans Bengali', 'Nirmala UI', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Noto Sans Bengali', 'Nirmala UI', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--space);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--sans);
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--raised);
+}
+
+button[aria-pressed='true'] {
+  background: var(--raised);
+  border-color: var(--brass);
+  color: var(--brass);
+}
+
+button.primary {
+  min-width: 88px;
+  background: var(--brass);
+  border-color: var(--brass);
+  color: #1c1204;
+  font-weight: 600;
+}
+
+button.primary:hover {
+  background: #ffcb78;
+}
+
+button.primary:disabled {
+  background: var(--raised);
+  border-color: var(--raised);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+button.quiet {
+  border-color: transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+:focus-visible {
+  outline: 2px solid #6fd3e3;
+  outline-offset: 2px;
+}
+
+.masthead,
+.lab {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  color: var(--muted);
+}
+
+.masthead nav {
+  display: flex;
+  gap: 20px;
+  margin-left: auto;
+}
+
+.masthead .language {
+  min-height: 36px;
+  padding: 0 12px;
+  color: var(--muted);
+}
+
+.masthead a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.masthead a:hover {
+  color: var(--ink);
+}
+
+.masthead a[aria-current] {
+  border-color: var(--brass);
+  color: var(--ink);
+}
+
+.brand strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+
+.muted {
+  color: var(--muted);
+  font-family: var(--sans);
+}
+
+
+.note {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.reply {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--raised);
+}
+

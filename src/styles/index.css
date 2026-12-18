@@ -1,0 +1,8 @@
+/* One file per area of the app; Vite joins them into one stylesheet at build time. */
+@import './base.css';
+@import './lab.css';
+@import './predict.css';
+@import './exam.css';
+@import './mentor.css';
+@import './computer.css';
+@import './pages.css';

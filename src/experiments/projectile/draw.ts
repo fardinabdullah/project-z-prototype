@@ -2,7 +2,7 @@ import type { DragInput, Params, Point, Scene, Viewport } from '../../core/types
 import { formatNumber, localDigits } from '../../i18n';
 import { arrow } from '../../ui/canvas';
 import { colors, fonts } from '../../ui/theme';
-import { NONE } from '../shared';
+import { NONE } from '../shared/params';
 import { flight } from './physics';
 
 const LEFT = 48;
@@ -17,8 +17,13 @@ const speedFor = (length: number) => (length - 24) / 3;
 /** Zoom levels: metres per 100 px, repeating every power of ten. */
 const ZOOMS = [1, 1.5, 2, 3, 5, 7, 10];
 
+/** A challenge target counts as hit within this distance of its centre, in metres. */
+export const TARGET_HALF_WIDTH = 1;
+
 function geometry(view: Viewport, p: Params) {
-  const { range, peak } = flight(p);
+  const { peak } = flight(p);
+  // Keep a challenge target in view, wherever the shot is aimed.
+  const range = Math.max(flight(p).range, p.target ? p.target + 3 * TARGET_HALF_WIDTH : 0);
   const needed =
     100 *
     Math.max(
@@ -85,6 +90,15 @@ export function draw(ctx: CanvasRenderingContext2D, view: Viewport, scene: Scene
   ctx.moveTo(0, ground);
   ctx.lineTo(view.width, ground);
   ctx.stroke();
+
+  if (params.target! > 0) {
+    const from = toScreen(params.target! - TARGET_HALF_WIDTH, 0).x;
+    const to = toScreen(params.target! + TARGET_HALF_WIDTH, 0).x;
+    ctx.fillStyle = 'rgba(111, 211, 227, 0.22)';
+    ctx.fillRect(from, ground - 28, Math.max(4, to - from), 28);
+    ctx.fillStyle = colors.velocity;
+    ctx.fillRect(from, ground - 3, Math.max(4, to - from), 6);
+  }
 
   if (params.height! > 0) {
     ctx.fillStyle = colors.faint;

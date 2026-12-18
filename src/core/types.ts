@@ -1,4 +1,6 @@
 import type { TextKey } from '../i18n';
+import type { Challenge } from '../features/challenges/types';
+import type { FitSpec, ResultSpec } from '../features/data/types';
 import type { MentorContent } from '../features/mentor/types';
 
 /** Parameter values, in the units declared by each ParamSpec. */
@@ -17,6 +19,8 @@ export interface ParamSpec {
   default: number;
   /** Optional one-click values, e.g. gravity on the Moon. */
   presets?: readonly { label: TextKey; value: number }[];
+  /** Set by challenges, never shown as a control. */
+  hidden?: boolean;
 }
 
 /** What the live graphs plot: position, velocity, acceleration. */
@@ -165,6 +169,12 @@ export interface ExperimentModule {
   exam?(state: SimState, params: Params): ExamSheet;
   /** What the mentor Kinetic knows about this experiment. */
   mentor?: MentorContent;
+  /** Goals to reach in as few runs as possible, shareable by link. */
+  challenges?: readonly Challenge[];
+  /** Results the lab notebook can record from a finished run. */
+  results?: readonly ResultSpec[];
+  /** Straight-line fits that turn recorded runs into a law, e.g. T² against L. */
+  fits?: readonly FitSpec[];
   /** How this experiment connects to Galileo's and Newton's work. */
   minds?: { galileo: TextKey; newton: TextKey };
 

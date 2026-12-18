@@ -9,6 +9,8 @@ export const projectile = {
   'projectile.angle': 'Launch angle',
   'projectile.height': 'Launch height',
   'projectile.drag': 'Air drag, k',
+  'projectile.target': 'Target',
+  'projectile.landedAt': 'Landed at',
   'projectile.vertical': 'Vertical',
   'projectile.horizontal': 'Horizontal',
   'projectile.graphY': 'Height, y (m)',

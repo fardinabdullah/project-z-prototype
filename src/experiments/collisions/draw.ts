@@ -2,7 +2,7 @@ import type { DragInput, Params, Point, Scene, Viewport } from '../../core/types
 import { formatNumber, t } from '../../i18n';
 import { arrow } from '../../ui/canvas';
 import { colors, fonts } from '../../ui/theme';
-import { NONE } from '../shared';
+import { NONE } from '../shared/params';
 import { CART, HALF_TRACK, kineticEnergy, momentum } from './physics';
 
 const CART_COLORS = [colors.brass, colors.velocity] as const;

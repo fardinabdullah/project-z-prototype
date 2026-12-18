@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { Simulation } from '../../core/simulation';
 import { formatNumber, t } from '../../i18n';
 import { useCanvas, useSimulation } from '../../ui/hooks';
+import { downloadPng } from '../data/export';
 import { drawGraphs } from './draw';
 
 export function Graphs({ sim }: { sim: Simulation }) {
@@ -30,6 +31,12 @@ export function Graphs({ sim }: { sim: Simulation }) {
               ))}
             </div>
           )}
+          <button
+            className="quiet"
+            onClick={() => downloadPng(`projectz-${sim.experiment.id}-graphs.png`, ref.current!)}
+          >
+            {t('data.png')}
+          </button>
           <label className="check">
             <input type="checkbox" checked={slopes} onChange={(e) => setSlopes(e.target.checked)} />
             {t('graphs.slopes')}

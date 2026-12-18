@@ -1,7 +1,9 @@
 import type { ExperimentModule } from '../../core/types';
-import { gravity, NONE } from '../shared';
+import { gravity, NONE } from '../shared/params';
 import { drag, draw, grab } from './draw';
 import { angularAcceleration, initialState, setup, smallAnglePeriod, step } from './physics';
+import { challenges } from './challenges';
+import { fits, results } from './data';
 import { exam } from './exam';
 import { mentor, minds } from './mentor';
 import { questions } from './questions';
@@ -69,6 +71,9 @@ export const pendulum: ExperimentModule = {
 
   exam,
   mentor,
+  challenges,
+  results,
+  fits,
   minds,
   draw,
   grab,

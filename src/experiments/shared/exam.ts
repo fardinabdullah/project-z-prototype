@@ -1,4 +1,4 @@
-import { formatNumber, localDigits } from '../i18n';
+import { formatNumber, localDigits } from '../../i18n';
 
 /** A number for a worked solution, in the page's digits. */
 export const num = (value: number, digits = 2) => formatNumber(value, digits);

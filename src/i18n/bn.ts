@@ -2,6 +2,7 @@ import type { TextKey } from '.';
 import { collisions } from './bn/collisions';
 import { computer } from './bn/computer';
 import { mentor } from './bn/mentor';
+import { play } from './bn/play';
 import { pendulum } from './bn/pendulum';
 import { projectile } from './bn/projectile';
 
@@ -92,4 +93,5 @@ export const bn: Record<TextKey, string> = {
   ...collisions,
   ...computer,
   ...mentor,
+  ...play,
 };

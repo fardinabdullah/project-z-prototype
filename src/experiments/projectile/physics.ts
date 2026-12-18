@@ -1,6 +1,6 @@
 import { rk4, type Derivative } from '../../core/integrator';
 import type { Motion, Params, Range, SimState } from '../../core/types';
-import { NONE } from '../shared';
+import { NONE } from '../shared/params';
 
 /**
  * A point projectile over flat ground, with optional quadratic air drag.
